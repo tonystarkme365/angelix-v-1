@@ -1,0 +1,1471 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/angel/angel_companion.gd" id="1_angel"]
+[ext_resource type="PackedScene" path="res://scenes/speech_bubble.tscn" id="2_bubble"]
+[ext_resource type="PackedScene" path="res://scenes/particles/celebrate_particles.tscn" id="3_particles"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.98, 0.98, 1, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wing"]
+transparency = 1
+albedo_color = Color(1, 1, 1, 0.75)
+cull_mode = 0
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.8, 0.9, 1, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_halo"]
+albedo_color = Color(1, 0.85, 0.35, 1)
+emission_enabled = true
+emission = Color(1, 0.8, 0.3, 1)
+emission_energy_multiplier = 1.6
+
+[node name="AngelCompanion" type="CharacterBody2D"]
+script = ExtResource("1_angel")
+
+[node name="BodySprite" type="AnimatedSprite2D" parent="."]
+animation = "idle"
+frame_progress = 0.0
+speed_scale = 1.0
+playing = true
+
+[node name="Wings" type="AnimatedSprite2D" parent="."]
+animation = "idle"
+frame_progress = 0.0
+speed_scale = 1.0
+playing = true
+z_index = -1
+position = Vector2(0, -20)
+
+[node name="Halo" type="Sprite2D" parent="."]
+z_index = -2
+modulate = Color(1, 0.9, 0.5, 0.6)
+scale = Vector2(1.5, 1.5)
+position = Vector2(0, -60)
+
+[node name="Expression" type="Sprite2D" parent="."]
+z_index = 10
+visible = false
+
+[node name="AnimationTree" type="AnimationTree"]
+anim_root = AnimationNodeStateMachine.New()
+anim_root.AddState("Idle", AnimationNodeAnimation.New())
+anim_root.AddState("Walk", AnimationNodeAnimation.New())
+anim_root.AddState("Fly", AnimationNodeAnimation.New())
+anim_root.AddState("Hover", AnimationNodeAnimation.New())
+anim_root.AddState("Think", AnimationNodeAnimation.New())
+anim_root.AddState("Speak", AnimationNodeAnimation.New())
+anim_root.AddState("Listen", AnimationNodeAnimation.New())
+anim_root.AddState("Celebrate", AnimationNodeAnimation.New())
+anim_root.AddState("Sad", AnimationNodeAnimation.New())
+anim_root.AddState("Greeting", AnimationNodeAnimation.New())
+anim_root.AddState("Sleep", AnimationNodeAnimation.New())
+
+[node name="AnimationPlayer" type="AnimationPlayer"]
+anims/Idle = Animation {
+length = 4.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      2.0: [0, -3],
+      4.0: [0, 0]
+    }
+  }
+]
+anims/Walk = Animation {
+length = 1.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.25: [0, -5],
+      0.5: [0, 0],
+      0.75: [0, -3],
+      1.0: [0, 0]
+    }
+  }
+]
+anims/Fly = Animation {
+length = 0.8
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.2: [0, -10],
+      0.4: [0, 0],
+      0.6: [0, -8],
+      0.8: [0, 0]
+    }
+  }
+]
+anims/Hover = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [0, -15],
+      1.0: [0, 0],
+      1.5: [0, -10],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Think = Animation {
+length = 3.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [-5, -5],
+      2.0: [5, -3],
+      3.0: [0, 0]
+    }
+  }
+]
+anims/Speak = Animation {
+length = 1.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.3: [0, -3],
+      0.6: [0, 0]
+    }
+  }
+]
+anims/Listen = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [3, -2],
+      1.0: [0, 0],
+      1.5: [-3, -2],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Celebrate = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.3: [0, -20],
+      0.6: [0, 0],
+      0.9: [0, -15],
+      1.2: [0, 0]
+    }
+  }
+]
+anims/Sad = Animation {
+length = 3.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [0, 5],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Greeting = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [0, -15],
+      1.0: [0, 0],
+      1.5: [-5, -5],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Sleep = Animation {
+length = 4.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [0, 3],
+      2.0: [0, 0],
+      3.0: [0, 3],
+      4.0: [0, 0]
+    }
+  }
+]
+
+[node name="AnimationTree" type="AnimationTree"]
+anim_root = AnimationNodeStateMachine.New()
+anim_root.AddState("Idle", AnimationNodeAnimation.New())
+anim_root.AddState("Walk", AnimationNodeAnimation.New())
+anim_root.AddState("Fly", AnimationNodeAnimation.New())
+anim_root.AddState("Hover", AnimationNodeAnimation.New())
+anim_root.AddState("Think", AnimationNodeAnimation.New())
+anim_root.AddState("Speak", AnimationNodeAnimation.New())
+anim_root.AddState("Listen", AnimationNodeAnimation.New())
+anim_root.AddState("Celebrate", AnimationNodeAnimation.New())
+anim_root.AddState("Sad", AnimationNodeAnimation.New())
+anim_root.AddState("Greeting", AnimationNodeAnimation.New())
+anim_root.AddState("Sleep", AnimationNodeAnimation.New())
+
+[node name="AnimationPlayer" type="AnimationPlayer"]
+anims/Idle = Animation {
+length = 4.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      2.0: [0, -3],
+      4.0: [0, 0]
+    }
+  }
+]
+anims/Walk = Animation {
+length = 1.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.25: [0, -5],
+      0.5: [0, 0],
+      0.75: [0, -3],
+      1.0: [0, 0]
+    }
+  }
+]
+anims/Fly = Animation {
+length = 0.8
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.2: [0, -10],
+      0.4: [0, 0],
+      0.6: [0, -8],
+      0.8: [0, 0]
+    }
+  }
+]
+anims/Hover = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [0, -15],
+      1.0: [0, 0],
+      1.5: [0, -10],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Think = Animation {
+length = 3.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [-5, -5],
+      2.0: [5, -3],
+      3.0: [0, 0]
+    }
+  }
+]
+anims/Speak = Animation {
+length = 1.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.3: [0, -3],
+      0.6: [0, 0]
+    }
+  }
+]
+anims/Listen = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [3, -2],
+      1.0: [0, 0],
+      1.5: [-3, -2],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Celebrate = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.3: [0, -20],
+      0.6: [0, 0],
+      0.9: [0, -15],
+      1.2: [0, 0]
+    }
+  }
+]
+anims/Sad = Animation {
+length = 3.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [0, 5],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Greeting = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [0, -15],
+      1.0: [0, 0],
+      1.5: [-5, -5],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Sleep = Animation {
+length = 4.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [0, 3],
+      2.0: [0, 0],
+      3.0: [0, 3],
+      4.0: [0, 0]
+    }
+  }
+]
+
+[node name="AnimationTree" type="AnimationTree"]
+anim_root = AnimationNodeStateMachine.New()
+anim_root.AddState("Idle", AnimationNodeAnimation.New())
+anim_root.AddState("Walk", AnimationNodeAnimation.New())
+anim_root.AddState("Fly", AnimationNodeAnimation.New())
+anim_root.AddState("Hover", AnimationNodeAnimation.New())
+anim_root.AddState("Think", AnimationNodeAnimation.New())
+anim_root.AddState("Speak", AnimationNodeAnimation.New())
+anim_root.AddState("Listen", AnimationNodeAnimation.New())
+anim_root.AddState("Celebrate", AnimationNodeAnimation.New())
+anim_root.AddState("Sad", AnimationNodeAnimation.New())
+anim_root.AddState("Greeting", AnimationNodeAnimation.New())
+anim_root.AddState("Sleep", AnimationNodeAnimation.New())
+
+[node name="AnimationPlayer" type="AnimationPlayer"]
+anims/Idle = Animation {
+length = 4.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      2.0: [0, -3],
+      4.0: [0, 0]
+    }
+  }
+]
+anims/Walk = Animation {
+length = 1.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.25: [0, -5],
+      0.5: [0, 0],
+      0.75: [0, -3],
+      1.0: [0, 0]
+    }
+  }
+]
+anims/Fly = Animation {
+length = 0.8
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.2: [0, -10],
+      0.4: [0, 0],
+      0.6: [0, -8],
+      0.8: [0, 0]
+    }
+  }
+]
+anims/Hover = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [0, -15],
+      1.0: [0, 0],
+      1.5: [0, -10],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Think = Animation {
+length = 3.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [-5, -5],
+      2.0: [5, -3],
+      3.0: [0, 0]
+    }
+  }
+]
+anims/Speak = Animation {
+length = 1.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.3: [0, -3],
+      0.6: [0, 0]
+    }
+  }
+]
+anims/Listen = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [3, -2],
+      1.0: [0, 0],
+      1.5: [-3, -2],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Celebrate = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.3: [0, -20],
+      0.6: [0, 0],
+      0.9: [0, -15],
+      1.2: [0, 0]
+    }
+  }
+]
+anims/Sad = Animation {
+length = 3.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [0, 5],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Greeting = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [0, -15],
+      1.0: [0, 0],
+      1.5: [-5, -5],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Sleep = Animation {
+length = 4.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [0, 3],
+      2.0: [0, 0],
+      3.0: [0, 3],
+      4.0: [0, 0]
+    }
+  }
+]
+
+[node name="AnimationTree" type="AnimationTree"]
+anim_root = AnimationNodeStateMachine.New()
+anim_root.AddState("Idle", AnimationNodeAnimation.New())
+anim_root.AddState("Walk", AnimationNodeAnimation.New())
+anim_root.AddState("Fly", AnimationNodeAnimation.New())
+anim_root.AddState("Hover", AnimationNodeAnimation.New())
+anim_root.AddState("Think", AnimationNodeAnimation.New())
+anim_root.AddState("Speak", AnimationNodeAnimation.New())
+anim_root.AddState("Listen", AnimationNodeAnimation.New())
+anim_root.AddState("Celebrate", AnimationNodeAnimation.New())
+anim_root.AddState("Sad", AnimationNodeAnimation.New())
+anim_root.AddState("Greeting", AnimationNodeAnimation.New())
+anim_root.AddState("Sleep", AnimationNodeAnimation.New())
+
+[node name="AnimationPlayer" type="AnimationPlayer"]
+anims/Idle = Animation {
+length = 4.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      2.0: [0, -3],
+      4.0: [0, 0]
+    }
+  }
+]
+anims/Walk = Animation {
+length = 1.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.25: [0, -5],
+      0.5: [0, 0],
+      0.75: [0, -3],
+      1.0: [0, 0]
+    }
+  }
+]
+anims/Fly = Animation {
+length = 0.8
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.2: [0, -10],
+      0.4: [0, 0],
+      0.6: [0, -8],
+      0.8: [0, 0]
+    }
+  }
+]
+anims/Hover = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [0, -15],
+      1.0: [0, 0],
+      1.5: [0, -10],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Think = Animation {
+length = 3.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [-5, -5],
+      2.0: [5, -3],
+      3.0: [0, 0]
+    }
+  }
+]
+anims/Speak = Animation {
+length = 1.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.3: [0, -3],
+      0.6: [0, 0]
+    }
+  }
+]
+anims/Listen = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [3, -2],
+      1.0: [0, 0],
+      1.5: [-3, -2],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Celebrate = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.3: [0, -20],
+      0.6: [0, 0],
+      0.9: [0, -15],
+      1.2: [0, 0]
+    }
+  }
+]
+anims/Sad = Animation {
+length = 3.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [0, 5],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Greeting = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [0, -15],
+      1.0: [0, 0],
+      1.5: [-5, -5],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Sleep = Animation {
+length = 4.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [0, 3],
+      2.0: [0, 0],
+      3.0: [0, 3],
+      4.0: [0, 0]
+    }
+  }
+]
+
+[node name="AnimationTree" type="AnimationTree"]
+anim_root = AnimationNodeStateMachine.New()
+anim_root.AddState("Idle", AnimationNodeAnimation.New())
+anim_root.AddState("Walk", AnimationNodeAnimation.New())
+anim_root.AddState("Fly", AnimationNodeAnimation.New())
+anim_root.AddState("Hover", AnimationNodeAnimation.New())
+anim_root.AddState("Think", AnimationNodeAnimation.New())
+anim_root.AddState("Speak", AnimationNodeAnimation.New())
+anim_root.AddState("Listen", AnimationNodeAnimation.New())
+anim_root.AddState("Celebrate", AnimationNodeAnimation.New())
+anim_root.AddState("Sad", AnimationNodeAnimation.New())
+anim_root.AddState("Greeting", AnimationNodeAnimation.New())
+anim_root.AddState("Sleep", AnimationNodeAnimation.New())
+
+[node name="AnimationPlayer" type="AnimationPlayer"]
+anims/Idle = Animation {
+length = 4.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      2.0: [0, -3],
+      4.0: [0, 0]
+    }
+  }
+]
+anims/Walk = Animation {
+length = 1.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.25: [0, -5],
+      0.5: [0, 0],
+      0.75: [0, -3],
+      1.0: [0, 0]
+    }
+  }
+]
+anims/Fly = Animation {
+length = 0.8
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.2: [0, -10],
+      0.4: [0, 0],
+      0.6: [0, -8],
+      0.8: [0, 0]
+    }
+  }
+]
+anims/Hover = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [0, -15],
+      1.0: [0, 0],
+      1.5: [0, -10],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Think = Animation {
+length = 3.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [-5, -5],
+      2.0: [5, -3],
+      3.0: [0, 0]
+    }
+  }
+]
+anims/Speak = Animation {
+length = 1.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.3: [0, -3],
+      0.6: [0, 0]
+    }
+  }
+]
+anims/Listen = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [3, -2],
+      1.0: [0, 0],
+      1.5: [-3, -2],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Celebrate = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.3: [0, -20],
+      0.6: [0, 0],
+      0.9: [0, -15],
+      1.2: [0, 0]
+    }
+  }
+]
+anims/Sad = Animation {
+length = 3.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [0, 5],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Greeting = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [0, -15],
+      1.0: [0, 0],
+      1.5: [-5, -5],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Sleep = Animation {
+length = 4.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [0, 3],
+      2.0: [0, 0],
+      3.0: [0, 3],
+      4.0: [0, 0]
+    }
+  }
+]
+
+[node name="AnimationTree" type="AnimationTree"]
+anim_root = AnimationNodeStateMachine.New()
+anim_root.AddState("Idle", AnimationNodeAnimation.New())
+anim_root.AddState("Walk", AnimationNodeAnimation.New())
+anim_root.AddState("Fly", AnimationNodeAnimation.New())
+anim_root.AddState("Hover", AnimationNodeAnimation.New())
+anim_root.AddState("Think", AnimationNodeAnimation.New())
+anim_root.AddState("Speak", AnimationNodeAnimation.New())
+anim_root.AddState("Listen", AnimationNodeAnimation.New())
+anim_root.AddState("Celebrate", AnimationNodeAnimation.New())
+anim_root.AddState("Sad", AnimationNodeAnimation.New())
+anim_root.AddState("Greeting", AnimationNodeAnimation.New())
+anim_root.AddState("Sleep", AnimationNodeAnimation.New())
+
+[node name="AnimationPlayer" type="AnimationPlayer"]
+anims/Idle = Animation {
+length = 4.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      2.0: [0, -3],
+      4.0: [0, 0]
+    }
+  }
+]
+anims/Walk = Animation {
+length = 1.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.25: [0, -5],
+      0.5: [0, 0],
+      0.75: [0, -3],
+      1.0: [0, 0]
+    }
+  }
+]
+anims/Fly = Animation {
+length = 0.8
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.2: [0, -10],
+      0.4: [0, 0],
+      0.6: [0, -8],
+      0.8: [0, 0]
+    }
+  }
+]
+anims/Hover = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [0, -15],
+      1.0: [0, 0],
+      1.5: [0, -10],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Think = Animation {
+length = 3.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [-5, -5],
+      2.0: [5, -3],
+      3.0: [0, 0]
+    }
+  }
+]
+anims/Speak = Animation {
+length = 1.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.3: [0, -3],
+      0.6: [0, 0]
+    }
+  }
+]
+anims/Listen = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [3, -2],
+      1.0: [0, 0],
+      1.5: [-3, -2],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Celebrate = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.3: [0, -20],
+      0.6: [0, 0],
+      0.9: [0, -15],
+      1.2: [0, 0]
+    }
+  }
+]
+anims/Sad = Animation {
+length = 3.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [0, 5],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Greeting = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [0, -15],
+      1.0: [0, 0],
+      1.5: [-5, -5],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Sleep = Animation {
+length = 4.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [0, 3],
+      2.0: [0, 0],
+      3.0: [0, 3],
+      4.0: [0, 0]
+    }
+  }
+]
+
+[node name="AnimationTree" type="AnimationTree"]
+anim_root = AnimationNodeStateMachine.New()
+anim_root.AddState("Idle", AnimationNodeAnimation.New())
+anim_root.AddState("Walk", AnimationNodeAnimation.New())
+anim_root.AddState("Fly", AnimationNodeAnimation.New())
+anim_root.AddState("Hover", AnimationNodeAnimation.New())
+anim_root.AddState("Think", AnimationNodeAnimation.New())
+anim_root.AddState("Speak", AnimationNodeAnimation.New())
+anim_root.AddState("Listen", AnimationNodeAnimation.New())
+anim_root.AddState("Celebrate", AnimationNodeAnimation.New())
+anim_root.AddState("Sad", AnimationNodeAnimation.New())
+anim_root.AddState("Greeting", AnimationNodeAnimation.New())
+anim_root.AddState("Sleep", AnimationNodeAnimation.New())
+
+[node name="AnimationPlayer" type="AnimationPlayer"]
+anims/Idle = Animation {
+length = 4.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      2.0: [0, -3],
+      4.0: [0, 0]
+    }
+  }
+]
+anims/Walk = Animation {
+length = 1.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.25: [0, -5],
+      0.5: [0, 0],
+      0.75: [0, -3],
+      1.0: [0, 0]
+    }
+  }
+]
+anims/Fly = Animation {
+length = 0.8
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.2: [0, -10],
+      0.4: [0, 0],
+      0.6: [0, -8],
+      0.8: [0, 0]
+    }
+  }
+]
+anims/Hover = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [0, -15],
+      1.0: [0, 0],
+      1.5: [0, -10],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Think = Animation {
+length = 3.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [-5, -5],
+      2.0: [5, -3],
+      3.0: [0, 0]
+    }
+  }
+]
+anims/Speak = Animation {
+length = 1.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.3: [0, -3],
+      0.6: [0, 0]
+    }
+  }
+]
+anims/Listen = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [3, -2],
+      1.0: [0, 0],
+      1.5: [-3, -2],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Celebrate = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.3: [0, -20],
+      0.6: [0, 0],
+      0.9: [0, -15],
+      1.2: [0, 0]
+    }
+  }
+]
+anims/Sad = Animation {
+length = 3.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [0, 5],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Greeting = Animation {
+length = 2.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      0.5: [0, -15],
+      1.0: [0, 0],
+      1.5: [-5, -5],
+      2.0: [0, 0]
+    }
+  }
+]
+anims/Sleep = Animation {
+length = 4.0
+loop_mode = 0
+tracks = [
+  {
+    "type": "position_2d",
+    "path": "BodySprite:position",
+    "interp": 1,
+    "keys": {
+      0.0: [0, 0],
+      1.0: [0, 3],
+      2.0: [0, 0],
+      3.0: [0, 3],
+      4.0: [0, 0]
+    }
+  }
+]
+
+[node name="Expression" type="Sprite2D" parent="."]
+z_index = 10
+visible = false
+
+[node name="Wings" type="AnimatedSprite2D" parent="."]
+animation = "idle"
+frame_progress = 0.0
+speed_scale = 1.0
+playing = true
+z_index = -1
+position = Vector2(0, -20)
+
+[node name="Halo" type="Sprite2D" parent="."]
+z_index = -2
+modulate = Color(1, 0.9, 0.5, 0.6)
+scale = Vector2(1.5, 1.5)
+position = Vector2(0, -60)
+
+[node name="BodySprite" type="AnimatedSprite2D" parent="."]
+animation = "idle"
+frame_progress = 0.0
+speed_scale = 1.0
+playing = true
+
+[node name="Wings" type="AnimatedSprite2D" parent="."]
+animation = "idle"
+frame_progress = 0.0
+speed_scale = 1.0
+playing = true
+z_index = -1
+position = Vector2(0, -20)
+
+[node name="Halo" type="Sprite2D" parent="."]
+z_index = -2
+modulate = Color(1, 0.9, 0.5, 0.6)
+scale = Vector2(1.5, 1.5)
+position = Vector2(0, -60)
+
+[node name="Expression" type="Sprite2D" parent="."]
+z_index = 10
+visible = false
+
+[node name="SpeechBubble" instance=ExtResource("2_bubble")]
+visible = false
+
+[node name="CelebrateParticles" instance=ExtResource("3_particles")]
+emitting = false

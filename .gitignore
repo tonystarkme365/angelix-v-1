@@ -1,0 +1,48 @@
+# Godot specific
+.godot/
+*.tmp
+*.log
+*.cache
+
+# Build outputs
+bin/
+obj/
+build/
+export/
+
+# IDE
+.vs/
+.vscode/
+*.sln
+*.csproj
+*.user
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Godot specific
+*.uid
+*.import
+*.translation
+*.cfg
+*.cache
+
+# Build outputs
+bin/
+obj/
+*.dll
+*.exe
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp

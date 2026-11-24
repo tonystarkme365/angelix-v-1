@@ -1,0 +1,331 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/lesson_presentation.gd" id="1_pres"]
+[ext_resource type="Script" path="res://scripts/angel/angel_companion.gd" id="2_angel"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_engine.gd" id="3_dialogue"]
+[ext_resource type="Script" path="res://scripts/core/voice_manager.gd" id="4_voice"]
+[ext_resource type="Script" path="res://scripts/core/ollama_client.gd" id="5_ollama"]
+[ext_resource type="Script" path="res://scripts/glossary/glossary_manager.gd" id="6_glossary"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.09, 0.11, 0.19, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 16
+content_margin_right = 16
+content_margin_top = 12
+content_margin_bottom = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel_light"]
+bg_color = Color(0.13, 0.16, 0.27, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 12
+content_margin_right = 12
+content_margin_top = 8
+content_margin_bottom = 8
+
+[node name="LessonPresentation" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+script = ExtResource("1_pres")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="IslandBackground" type="TextureRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch_mode = 3
+expanded = true
+mouse_filter = 0
+
+[node name="Panel" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Layout" type="VBoxContainer" parent="Root/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TopBar" type="HBoxContainer" parent="Root/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="Root/Panel/Layout/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 19
+text = "Lesson"
+text_overrun_behavior = 3
+
+[node name="CloseButton" type="Button" parent="Root/Panel/Layout/TopBar"]
+custom_minimum_size = Vector2(104, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Exit X"
+
+[node name="SlideArea" type="Control" parent="Root/Panel/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Visual" type="Control" parent="Root/Panel/Layout/SlideArea"]
+layout_mode = 1
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 0.62
+grow_horizontal = 2
+
+[node name="TeachingVisual" type="Control" parent="Root/Panel/Layout/SlideArea/Visual"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CaptionBox" type="VBoxContainer" parent="Root/Panel/Layout/SlideArea/Visual"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 6.0
+offset_top = 4.0
+offset_right = -6.0
+offset_bottom = 40.0
+grow_horizontal = 2
+theme_override_constants/separation = 4
+
+[node name="BulletsBox" type="VBoxContainer" parent="Root/Panel/Layout/SlideArea/Visual"]
+layout_mode = 1
+anchors_preset = 15
+anchor_top = 0.42
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 4.0
+offset_right = -6.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
+
+[node name="AngelHolder" type="VBoxContainer" parent="Root/Panel/Layout/SlideArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_top = 0.64
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="AngelExpression" type="TextureRect" parent="Root/Panel/Layout/SlideArea/AngelHolder"]
+visible = false
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_horizontal = 0
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="PresenterPivot" type="Control" parent="Root/Panel/Layout/SlideArea/AngelHolder"]
+custom_minimum_size = Vector2(0, 118)
+layout_mode = 2
+
+[node name="AngelBadge" type="Panel" parent="Root/Panel/Layout/SlideArea/AngelHolder/PresenterPivot"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 148.0
+offset_bottom = 96.0
+
+[node name="AngelMood" type="Label" parent="Root/Panel/Layout/SlideArea/AngelHolder/PresenterPivot/AngelBadge"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.98, 0.72, 0.25, 1)
+theme_override_font_sizes/font_size = 15
+text = "Angel"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Narration" type="Label" parent="Root/Panel/Layout/SlideArea/AngelHolder"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.93, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = ""
+autowrap_mode = 3
+
+[node name="ChatRow" type="HBoxContainer" parent="Root/Panel/Layout/SlideArea/AngelHolder"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AnswerEdit" type="LineEdit" parent="Root/Panel/Layout/SlideArea/AngelHolder/ChatRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+placeholder_text = "Type your answer or ask Angel... ('hint do', 'dobara samjhao')"
+
+[node name="SendButton" type="Button" parent="Root/Panel/Layout/SlideArea/AngelHolder/ChatRow"]
+custom_minimum_size = Vector2(74, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Send"
+
+[node name="ListenButton" type="Button" parent="Root/Panel/Layout/SlideArea/AngelHolder/ChatRow"]
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Listen"
+
+[node name="Controls" type="HBoxContainer" parent="Root/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="VoiceStateLabel" type="Label" parent="Root/Panel/Layout/Controls"]
+layout_mode = 2
+size_flags_horizontal = 1
+theme_override_colors/font_color = Color(0.98, 0.72, 0.25, 1)
+theme_override_font_sizes/font_size = 13
+text = "Angel is ready"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="ProgressLabel" type="Label" parent="Root/Panel/Layout/Controls"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.6, 0.64, 0.78, 1)
+theme_override_font_sizes/font_size = 15
+text = "0 / 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BackButton" type="Button" parent="Root/Panel/Layout/Controls"]
+custom_minimum_size = Vector2(84, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "< Back"
+
+[node name="ReplayButton" type="Button" parent="Root/Panel/Layout/Controls"]
+custom_minimum_size = Vector2(84, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Replay"
+
+[node name="PlayButton" type="Button" parent="Root/Panel/Layout/Controls"]
+custom_minimum_size = Vector2(84, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Pause"
+
+[node name="NextButton" type="Button" parent="Root/Panel/Layout/Controls"]
+custom_minimum_size = Vector2(84, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Next >"
+
+[node name="QuizPanel" type="VBoxContainer" parent="Root/Panel/Layout"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="QuestionLabel" type="Label" parent="Root/Panel/Layout/QuizPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Question"
+autowrap_mode = 3
+
+[node name="ChoicesBox" type="VBoxContainer" parent="Root/Panel/Layout/QuizPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="QuizFeedback" type="Label" parent="Root/Panel/Layout/QuizPanel"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.9, 0.6, 1)
+theme_override_font_sizes/font_size = 14
+text = ""
+autowrap_mode = 3
+
+[node name="ScorePanel" type="VBoxContainer" parent="Root/Panel/Layout"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ScoreTitle" type="Label" parent="Root/Panel/Layout/ScorePanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "Understanding this attempt"
+horizontal_alignment = 1
+
+[node name="ScoreValue" type="Label" parent="Root/Panel/Layout/ScorePanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.72, 0.25, 1)
+theme_override_font_sizes/font_size = 40
+text = "0 / 100"
+horizontal_alignment = 1
+
+[node name="ScoreDetail" type="Label" parent="Root/Panel/Layout/ScorePanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.64, 0.78, 1)
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
+
+[node name="ScoreNext" type="Label" parent="Root/Panel/Layout/ScorePanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = ""
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="DoneButton" type="Button" parent="Root/Panel/Layout/ScorePanel"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+text = "Finish"

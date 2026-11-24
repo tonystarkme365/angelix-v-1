@@ -1,0 +1,1 @@
+& "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -Command "& 'C:\Users\Abeel Computer\Desktop\Godot_v4.7.2-stable_mono_win64.exe' --headless --path 'C:\Users\Abeel Computer\Documents\angelix-v-1' --check-only"

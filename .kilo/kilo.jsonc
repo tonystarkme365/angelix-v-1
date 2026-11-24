@@ -1,0 +1,23 @@
+{
+  "mcp": {
+    "godot-mcp": {
+      "command": "npx",
+      "args": ["-y", "@satelliteoflove/godot-mcp"]
+    },
+    "godot-full": {
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "@tugcantopaloglu/godot-mcp"]
+    },
+    "context7": {
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"]
+    },
+    "sequential-thinking": {
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+    }
+  }
+}

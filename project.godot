@@ -1,0 +1,132 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Angelix"
+config/description="Angelix - Educational adventure with Angel companion"
+run/main_scene="res://scenes/ui_menu.tscn"
+config/features=PackedStringArray("4.7", "C#")
+config/icon="res://assets/angel/angel_portrait.png"
+
+[audio]
+
+audio/general/bus_layout="res://audio/bus_layout.tres"
+
+[autoload]
+
+GameSession="*res://scripts/core/game_session.gd"
+VoiceManager="*res://scripts/core/voice_manager.gd"
+GlossaryManager="*res://scripts/glossary/glossary_manager.gd"
+MCPGameBridge="res://addons/godot_mcp/game_bridge/mcp_game_bridge.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/size/fullscreen=false
+window/vsync_mode=0
+rendering/renderer/rendering_method="forward_plus"
+rendering/quality/depth/prepass/enable=true
+
+[dotnet]
+
+project/assembly_name="Angelix"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg")
+
+[godot_mcp]
+
+bind_mode=0
+custom_bind_ip=""
+port_override_enabled=false
+port_override=6550
+
+[input]
+
+ui_accept={
+"deadzone": 0.5,
+"events": [{
+"keycode": 16777221,
+"type": "Key"
+}, {
+"keycode": 32,
+"type": "Key"
+}]
+}
+ui_cancel={
+"deadzone": 0.5,
+"events": [{
+"keycode": 16777217,
+"type": "Key"
+}]
+}
+move_left={
+"deadzone": 0.5,
+"events": [{
+"keycode": 37,
+"type": "Key"
+}, {
+"keycode": 65,
+"type": "Key"
+}]
+}
+move_right={
+"deadzone": 0.5,
+"events": [{
+"keycode": 39,
+"type": "Key"
+}, {
+"keycode": 68,
+"type": "Key"
+}]
+}
+move_forward={
+"deadzone": 0.5,
+"events": [{
+"keycode": 38,
+"type": "Key"
+}, {
+"keycode": 87,
+"type": "Key"
+}]
+}
+move_back={
+"deadzone": 0.5,
+"events": [{
+"keycode": 40,
+"type": "Key"
+}, {
+"keycode": 83,
+"type": "Key"
+}]
+}
+jump={
+"deadzone": 0.5,
+"events": [{
+"keycode": 32,
+"type": "Key"
+}]
+}
+
+[physics]
+
+physics/2d/default_gravity=980
+physics/common/physics_ticks_per_second=60
+
+[rendering]
+
+rendering_2d/batching/use_batching=true
+rendering_2d/batching/max_join_item_commands=20
+rendering_2d/batching/use_batching_in_editor=true

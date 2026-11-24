@@ -1,0 +1,1 @@
+& "C:\Users\Abeel Computer\Desktop\Godot_v4.7.2-stable_mono_win64.exe" --headless --path "C:\Users\Abeel Computer\Documents\angelix-v-1" --check-only 2>&1 | Out-File "C:\Users\Abeel Computer\Documents\angelix-v-1\godot_test.log"

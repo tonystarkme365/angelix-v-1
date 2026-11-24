@@ -1,0 +1,287 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://terrain.gd" id="1_terrain"]
+[ext_resource type="PackedScene" path="res://scenes/angel.tscn" id="2_angel"]
+[ext_resource type="PackedScene" path="res://scenes/touch_joystick.tscn" id="3_joy"]
+[ext_resource type="Script" path="res://scripts/follow_camera.gd" id="4_cam"]
+[ext_resource type="PackedScene" path="res://scenes/learning_station.tscn" id="5_station"]
+[ext_resource type="Script" path="res://scripts/town_builder.gd" id="6_builder"]
+[ext_resource type="Script" path="res://scripts/day_night_cycle.gd" id="7_daynight"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="8_pause"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_color = Color(0.32, 0.52, 0.3, 1)
+roughness = 1.0
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.29, 0.5, 0.82, 1)
+sky_horizon_color = Color(0.72, 0.81, 0.91, 1)
+ground_bottom_color = Color(0.2, 0.24, 0.28, 1)
+ground_horizon_color = Color(0.72, 0.81, 0.91, 1)
+
+[sub_resource type="Sky" id="Sky_sky"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_world"]
+background_mode = 2
+sky = SubResource("Sky_sky")
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_world")
+
+[node name="Terrain" type="StaticBody3D" parent="."]
+script = ExtResource("1_terrain")
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Terrain"]
+material_override = SubResource("StandardMaterial3D_ground")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain"]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.9, -0.6, 0)
+shadow_enabled = true
+
+[node name="Angel" parent="." instance=ExtResource("2_angel")]
+position = Vector3(0, 6, 8)
+
+[node name="StationRealNumbers" parent="." instance=ExtResource("5_station")]
+position = Vector3(8, 1.5, 2)
+groups=["learning_station"]
+
+[node name="TownBuilder" type="Node3D" parent="."]
+script = ExtResource("6_builder")
+
+[node name="DayNight" type="Node" parent="."]
+script = ExtResource("7_daynight")
+
+[node name="CameraRig" type="Node3D" parent="."]
+position = Vector3(0, 6, 8)
+script = ExtResource("4_cam")
+target_path = NodePath("../Angel")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
+position = Vector3(0, 3.4, 0)
+spring_length = 6.5
+collision_mask = 1
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D"]
+current = true
+fov = 65.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="TouchJoystick" parent="UI" instance=ExtResource("3_joy")]
+groups=["joystick"]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="PromptLabel" type="Label" parent="HUD"]
+anchor_left = 0.5
+anchor_top = 0.55
+anchor_right = 0.5
+anchor_bottom = 0.55
+offset_left = -220.0
+offset_top = -46.0
+offset_right = 220.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.95, 0.96, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 19
+text = "1.1 Introduction to Real Numbers"
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+
+[node name="InteractButton" type="Button" parent="HUD"]
+anchor_left = 0.5
+anchor_top = 0.55
+anchor_right = 0.5
+anchor_bottom = 0.55
+offset_left = -100.0
+offset_top = 0.0
+offset_right = 100.0
+offset_bottom = 64.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 24
+text = "Interact"
+visible = false
+
+[node name="ActivityPanel" type="PanelContainer" parent="HUD"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -150.0
+offset_right = 260.0
+offset_bottom = -84.0
+grow_horizontal = 2
+grow_vertical = 0
+visible = false
+
+[node name="HBox" type="HBoxContainer" parent="HUD/ActivityPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ActivityHint" type="Label" parent="HUD/ActivityPanel/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.95, 0.96, 1, 1)
+text = "Move the marker"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LeftButton" type="Button" parent="HUD/ActivityPanel/HBox"]
+custom_minimum_size = Vector2(64, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "<"
+
+[node name="SubmitButton" type="Button" parent="HUD/ActivityPanel/HBox"]
+custom_minimum_size = Vector2(96, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Submit"
+
+[node name="RightButton" type="Button" parent="HUD/ActivityPanel/HBox"]
+custom_minimum_size = Vector2(64, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = ">"
+
+[node name="LessonButton" type="Button" parent="HUD/ActivityPanel/HBox"]
+custom_minimum_size = Vector2(96, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Lesson"
+
+[node name="ActivityDoneLabel" type="Label" parent="HUD"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -150.0
+offset_right = 160.0
+offset_bottom = -120.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.4, 0.9, 0.6, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+text = "Activity complete!"
+horizontal_alignment = 1
+visible = false
+
+[node name="Compass" type="Control" parent="HUD"]
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -118.0
+offset_top = 70.0
+offset_right = -18.0
+offset_bottom = 170.0
+grow_horizontal = 0
+
+[node name="XPBar" type="Label" parent="HUD"]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 14.0
+offset_top = 12.0
+offset_right = 240.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.95, 0.96, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+text = "XP 0  |  Stars 0"
+
+[node name="PauseButton" type="Button" parent="HUD"]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 14.0
+offset_top = 48.0
+offset_right = 98.0
+offset_bottom = 92.0
+theme_override_font_sizes/font_size = 16
+text = "Pause"
+
+[node name="MenuButton" type="Button" parent="HUD"]
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -118.0
+offset_top = 12.0
+offset_right = -14.0
+offset_bottom = 58.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 18
+text = "Menu"
+
+[node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
+
+[node name="LessonOverlay" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Root" type="Control" parent="LessonOverlay"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Dim" type="ColorRect" parent="LessonOverlay/Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Panel" type="PanelContainer" parent="LessonOverlay/Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Layout" type="VBoxContainer" parent="LessonOverlay/Root/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TopBar" type="HBoxContainer" parent="LessonOverlay/Root/Panel/Layout"]
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="LessonOverlay/Root/Panel/Layout/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CloseButton" type="Button" parent="LessonOverlay/Root/Panel/Layout/TopBar"]
+custom_minimum_size = Vector2(120, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Close X"
+
+[node name="Holder" type="Control" parent="LessonOverlay/Root/Panel/Layout"]
+layout_mode = 2
+size_flags_vertical = 3

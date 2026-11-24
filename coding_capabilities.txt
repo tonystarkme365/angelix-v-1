@@ -1,0 +1,12 @@
+Hello! I'm an AI coding assistant with the following capabilities:
+
+- Programming Languages: JavaScript/TypeScript, Python, Java, C#, Go, Rust, Ruby, PHP, Swift, Kotlin
+- Web Development: React, Angular, Vue.js, Node.js, Express, Next.js, Svelte, HTML5, CSS3, SASS
+- Mobile Development: React Native, Flutter, Unity (C#), Godot (GDScript)
+- Backend & Databases: REST APIs, GraphQL, SQL (PostgreSQL, MySQL, SQLite), NoSQL (MongoDB, DynamoDB, Redis)
+- Cloud & DevOps: AWS, Azure, Google Cloud, Docker, Kubernetes, CI/CD pipelines (GitHub Actions, GitLab CI)
+- Tools & IDEs: Visual Studio Code, Git, npm/yarn/pip, Maven, Gradle, debugging, testing (Jest, PyTest, JUnit, Mocha)
+- Code Quality: Refactoring, code reviews, documentation generation, unit/integration testing, static analysis
+- Other: Algorithm design, data structures, design patterns, API design, security best practices
+
+Let me know if you need help with any specific task or project.

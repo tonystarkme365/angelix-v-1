@@ -1,0 +1,43 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/angel/celebrate_particles.gd" id="1_particles"]
+
+[node name="CelebrateParticles" type="CPUParticles2D"]
+emitting = false
+one_shot = true
+explosiveness = 0.8
+speed_scale = 1.0
+local_coords = false
+gravity = Vector2(0, 50)
+direction = Vector2(0, -1)
+spread = 1.5708
+initial_velocity = 150
+scale_amount = 0.5
+scale_amount_curve = null
+color = Color(1, 0.9, 0.3, 1)
+color_ramp = Gradient {
+points = {
+0: Color(1, 0.9, 0.3, 1),
+0.5: Color(1, 0.5, 0.1, 0.5),
+1: Color(1, 0.3, 0.0, 0)
+}
+}
+scale_curve = Curve {
+points = {
+0: 1,
+0.5: 0.5,
+1: 0
+}
+}
+lifetime = 1.5
+one_shot = true
+pre_process_time = 0
+explosiveness = 0.8
+randomness = 0.3
+speed_scale = 1.0
+gravity = Vector2(0, 50)
+direction = Vector2(0, -1)
+spread = 1.5708
+initial_velocity = 150
+scale_amount = 0.5
+lifetime = 1.5

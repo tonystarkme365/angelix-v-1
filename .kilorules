@@ -1,0 +1,98 @@
+# Angelix 2.0 - Kilo Rules for C# Godot 4.7.2 Development
+
+## Core Rules
+
+### Language & Framework
+- **Godot 4.7.2 (.NET / C#) ONLY** - Never use GDScript or Godot 3 APIs
+- Target Framework: .NET 8.0
+- Godot.NET.Sdk/4.7.2
+
+### Code Structure
+- Every Godot script MUST use `public partial class` and `[GlobalClass]` where appropriate
+- Use `public partial class ClassName : NodeName` for Godot nodes
+- Use `[Export]` for inspector-visible properties
+- Use `[Signal]` for signals
+- Use `Nameof` for node paths instead of hardcoded strings
+
+### Architecture
+- Scene composition over inheritance
+- Autoloads for global systems (GameSession, VoiceManager, GlossaryManager)
+- Signals for communication between scenes
+- Resources for data-driven content
+
+### C# Conventions
+- PascalCase for classes, methods, properties, events
+- camelCase for fields, parameters, local variables
+- UPPER_CASE for constants
+- `_` prefix for private fields
+- `Async` suffix for async methods
+- `Async` suffix for Task-returning methods
+
+### Godot 4.7.2 Specific
+- Use `Godot.Collections.Array<T>` and `Godot.Collections.Dictionary<TKey, TValue>`
+- Use `Callable` for callbacks
+- Use `await ToSignal(...)` for async waiting
+- Use `ResourceLoader.LoadAsync<ResourceType>()` for async loading
+- Use `FileAccess` instead of `File` (Godot 4)
+- Use `DirAccess` instead of `Directory` (Godot 4)
+- Use `Time.GetUnixTimeFromSystem()` instead of `OS.GetUnixTime()`
+
+## Mandatory Verification Loop
+
+### BEFORE CLAIMING ANY TASK COMPLETE:
+
+1. **Build Verification**
+   ```bash
+   dotnet build Angelix.csproj
+   ```
+   Must exit with code 0 (0 errors, 0 warnings preferred)
+
+2. **Runtime Test via godot-mcp**
+   - Launch scene via godot-mcp
+   - Run for minimum 10 seconds
+   - Verify scene loads without errors
+
+3. **Visual Verification**
+   - Capture screenshot via godot-mcp
+   - Visually verify layout/UI/gameplay matches requirements
+
+4. **Runtime Log Inspection**
+   - Inspect console logs for ZERO errors
+   - No SCRIPT ERROR lines
+   - Only acceptable warnings: TTS unavailable (headless), GPU driver fallbacks
+
+### NEVER claim a task is complete after only editing code.
+The verification loop MUST be executed and passed before marking any task complete.
+
+## Forbidden Patterns
+- ❌ No GDScript syntax in C# files
+- ❌ No Godot 3 APIs (e.g., `get_node()`, `yield()`, `OS.*`, `File.*`, `Directory.*`)
+- ❌ No `async void` (except event handlers)
+- ❌ No `async void` in non-event handlers
+- ❌ No hardcoded node paths (`GetNode("Path/To/Node")`) - use `%NodeName` or dependency injection
+- ❌ No `GD.Print()` for production logging - use structured logging
+- ❌ No `async void` in constructors
+- ❌ No blocking `.Result` or `.Wait()` on Tasks
+- ❌ No `ConfigureAwait(false)` in Godot main thread code
+
+## Required Patterns
+- ✅ `public partial class MyNode : Node2D`
+- ✅ `[GlobalClass]` for reusable components
+- ✅ `[Export] public int MyProperty { get; set; }`
+- ✅ `[Signal] public delegate void MySignalEventHandler();`
+- ✅ `await ToSignal(timer, Timer.SignalName.Timeout)`
+- ✅ `await ResourceLoader.LoadAsync<PackedScene>("res://path.tscn")`
+- ✅ `GetNode<NodeType>("%NodeName")` for unique names
+- ✅ `CallDeferred(nameof(MethodName))` for deferred calls
+- ✅ `GD.Print($"[MySystem] {message}")` for debug logging
+
+## Testing Requirements
+- Unit tests for pure logic (no Godot dependencies)
+- Integration tests via godot-mcp scene loading
+- Screenshot comparison for UI regression
+- Performance profiling for mobile targets
+
+## Documentation
+- XML documentation for all public APIs
+- README.md with build/run instructions
+- CHANGELOG.md for version tracking
