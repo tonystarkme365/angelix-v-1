@@ -13,6 +13,8 @@ class_name LessonPresentation
 ##
 ## Flow: slides -> scored practice -> quiz -> understanding score.
 ## Offline only: content from the topic JSON, replies from AngelBrain.
+##
+## NEW: Foggy speech bubbles, Urdu Nastaliq rendering, Glossary auto-linking
 
 signal presentation_finished
 
@@ -58,9 +60,13 @@ var _quiz_answered_first: Array = []
 ## Dialogue turns: each turn is {text, mood, visual_hint, waiting_for_student}
 var _dialogue_turns: Array = []
 var _dialogue_index := -1
+var _awaiting_student_response := false
+
+## NEW: Glossary and Urdu rendering integration
+var _glossary_integration: GlossaryIntegration = null
+var _urdu_renderer: UrduRenderer = null
 
 @onready var _voice = get_node("/root/VoiceManager")
-var _awaiting_student_response := false
 
 @onready var _title_label: Label = $Root/Panel/Layout/TopBar/TitleLabel
 @onready var _close_button: Button = $Root/Panel/Layout/TopBar/CloseButton
@@ -93,6 +99,9 @@ var _awaiting_student_response := false
 @onready var _score_next: Label = $Root/Panel/Layout/ScorePanel/ScoreNext
 @onready var _done_button: Button = $Root/Panel/Layout/ScorePanel/DoneButton
 
+## NEW: Foggy speech bubble for Angel dialogue
+var _speech_bubble: SpeechBubble = null
+
 
 func _ready() -> void:
 	_close_button.pressed.connect(_exit_pressed)
@@ -111,6 +120,21 @@ func _ready() -> void:
 	if not _listen.available:
 		_listen_button.tooltip_text = _listen.status_text()
 	_create_island_background()
+	
+	## NEW: Initialize glossary integration and Urdu renderer
+	_glossary_integration = GlossaryIntegration.new()
+	add_child(_glossary_integration)
+	_urdu_renderer = UrduRenderer.new()
+	add_child(_urdu_renderer)
+	
+	## NEW: Create foggy speech bubble for Angel dialogue
+	_speech_bubble = SpeechBubble.new()
+	_speech_bubble.name = "SpeechBubble"
+	# Position near Angel area
+	_speech_bubble.position = Vector2(50, 50)
+	add_child(_speech_bubble)
+	_speech_bubble.hide()
+	
 	set_process(false)
 	if get_tree().current_scene == self and not GameSession.selected_topic_id.is_empty():
 		call_deferred("open_topic", GameSession.selected_topic_id)
@@ -231,7 +255,28 @@ func _load_topic() -> void:
 		_show_fallback("This lesson's content file is missing or invalid.")
 		return
 	topic_title = String(data.get("title", "Lesson"))
-	slides = _validated_slides(data.get("slides", []))
+	
+	## NEW: Support micro_cycles (2×5-min micro-cycles) with backward compatibility
+	var micro_cycles := data.get("micro_cycles", [])
+	if micro_cycles and micro_cycles is Array and micro_cycles.size() > 0:
+		## Flatten micro_cycles into slides array while preserving micro-cycle boundaries
+		slides = []
+		var micro_cycle_index := 0
+		for mc in micro_cycles:
+			if mc is Dictionary and mc.has("slides") and mc["slides"] is Array:
+				for slide in mc["slides"]:
+					if slide is Dictionary:
+						## Add micro-cycle metadata to each slide
+						slide.micro_cycle_index = micro_cycle_index
+						slide.micro_cycle_id = mc.get("id", "mc%d" % micro_cycle_index)
+						slide.micro_cycle_title = mc.get("title", "Micro-cycle %d" % (micro_cycle_index + 1))
+						slide.target_minutes = mc.get("target_minutes", 5)
+					slides.append(slide)
+				micro_cycle_index += 1
+	else:
+		## Backward compatibility: use flat slides array
+		slides = _validated_slides(data.get("slides", []))
+	
 	_brain = AngelBrain.new()
 	_brain.setup(data)
 	_title_label.text = topic_title
@@ -412,12 +457,24 @@ func _show_slide(index: int) -> void:
 	_clear_slide_visuals()
 	GameSession.save_resume_position(topic_id, index)
 	var slide: Dictionary = slides[index]
-	_progress_label.text = "Slide %d / %d" % [index + 1, slides.size()]
+	
+	## NEW: Micro-cycle progress tracking
+	var mc_index: int = slide.get("micro_cycle_index", 0)
+	var mc_title: String = slide.get("micro_cycle_title", "")
+	var mc_target_minutes: int = slide.get("target_minutes", 5)
+	var is_mc_start: bool = (index == 0) or (slides[index - 1].get("micro_cycle_index", 0) != mc_index)
+	var is_mc_end: bool = (index == slides.size() - 1) or (slides[index + 1].get("micro_cycle_index", 0) != mc_index)
+	
+	_progress_label.text = "Micro-cycle %d: %s  |  Slide %d / %d" % [mc_index + 1, mc_title, index + 1, slides.size()]
 
 	## Dialogue turn: Angel speaks the slide narration.
 	var narration := String(slide.get("narration", ""))
 	_angel_say(narration, "neutral", slide.get("caption", ""))
-
+	
+	## NEW: Announce micro-cycle transitions
+	if is_mc_start and index > 0:
+		_angel_say("Welcome to Micro-cycle %d: %s! This will take about %d minutes." % [mc_index + 1, mc_title, mc_target_minutes], "excited", "", false)
+	
 	## Animation actions still play (number line, marks, highlights).
 	_angel_mood.text = "Angel"
 	_presenter.set_mood("neutral")
@@ -430,6 +487,10 @@ func _show_slide(index: int) -> void:
 
 	## Checkpoint: Angel asks a question and waits for student response.
 	_maybe_ask_checkpoint()
+	
+	## NEW: Handle micro-cycle end transition
+	if is_mc_end and index < slides.size() - 1:
+		call_deferred("_on_micro_cycle_complete", mc_index)
 
 
 func _process(delta: float) -> void:
@@ -456,6 +517,20 @@ func _clear_slide_visuals() -> void:
 	_actions_done.clear()
 	_action_clock = 0.0
 	_visual.queue_redraw()
+
+
+## NEW: Handle micro-cycle completion transition
+func _on_micro_cycle_complete(mc_index: int) -> void:
+	var mc_title := slides[slide_index].get("micro_cycle_title", "Micro-cycle %d" % (mc_index + 1))
+	var next_mc_index := mc_index + 1
+	var next_mc_title := "Next micro-cycle"
+	if next_mc_index < slides.size():
+		## Find next micro-cycle title
+		for i in range(slide_index + 1, slides.size()):
+			if slides[i].get("micro_cycle_index", 0) == next_mc_index:
+				next_mc_title = slides[i].get("micro_cycle_title", "Micro-cycle %d" % (next_mc_index + 1))
+				break
+	_angel_say("Micro-cycle complete: %s! 🌟 Next up: %s. Take a breath and let's continue!" % [mc_title, next_mc_title], "excited", "", false)
 
 
 func _apply_action(act: Dictionary) -> void:
@@ -788,7 +863,15 @@ func _persist_results(quiz_percent: int, practice_percent: int,
 
 # ------------------------------------------------------------ angel glue
 
+## NEW: Process text with glossary auto-linking using GlossaryIntegration
+func _process_glossary_text(text: String) -> String:
+	if _glossary_integration and _glossary_integration._glossary_cache:
+		return _glossary_integration.auto_link_text(text)
+	return text
+
+
 func _angel_say(text: String, mood: String, visual_hint: String = "", waiting_for_student: bool = false) -> void:
+	
 	## Add a dialogue turn: Angel speaks, optionally waits for student response.
 	var turn: Dictionary = {
 		"text": text,
@@ -800,6 +883,10 @@ func _angel_say(text: String, mood: String, visual_hint: String = "", waiting_fo
 	_dialogue_index = _dialogue_turns.size() - 1
 	_awaiting_student_response = waiting_for_student
 
+	## NEW: Use foggy speech bubble for Angel dialogue
+	_speech_bubble.show_bubble(processed_text, mood, SpeechBubble.BubbleStyle.SPEAKING)
+	
+	## Keep original narration label for compatibility
 	_narration.text = text
 	_angel_mood.text = "Angel — " + mood
 	_presenter.set_mood(mood)

@@ -1,0 +1,280 @@
+{
+  "schema_version": 2,
+  "topic_id": "math.u01.rational-numbers",
+  "title": "Rational Numbers",
+  "language": "English with Urdu Nastaliq script (e.g. 'چلو', 'دیکھو', 'سمجھ آیا؟')",
+  "micro_cycles": [
+    {
+      "id": "mc1_terminating",
+      "title": "Micro-cycle 1: Terminating Decimals = Rational",
+      "target_minutes": 5,
+      "slides": [
+        {
+          "id": "mc1-s1-hook",
+          "narration": "Assalam-o-alaikum! چلو، دیکھو — bazaar میں کپڑے خریدتے وقت دکان دار 2.5 میٹر کپڑا کاٹتا ہے۔ یہ decimal rukta ہے — 2.5. ناطق (Rational)! لیکن جب تم مربع ٹائل کا diagonal ناپتی ہو، وہ کبھی نہ ختم ہونے والا عدد ہے: 1.41421... غیر ناطق (Irrational)! دونوں ایک ہی number line پر رہتے ہیں: R = Q ∪ Q'. آج ہم ناطق اعداد (Rational Numbers) کی دنیای میں جاتے ہیں۔ (PCTB Mathematics-9, PDF page 3)",
+          "caption": "Hook: The Bazaar Number Line",
+          "animation_actions": [
+            {"action": "show_number_line", "at": 0.0, "from": -3.0, "to": 3.0},
+            {"action": "show_caption", "at": 0.5, "text": "2.5 میٹر کپڑا — rukta ہے. ناطق (Rational)!"},
+            {"action": "show_caption", "at": 1.5, "text": "√2 ٹائل کا کونا — کبھی نہ روکتا. غیر ناطق (Irrational)!"},
+            {"action": "reveal_bullets", "at": 2.5, "items": ["Every number on this line is a real number", "Rationals stop or repeat", "Irrationals never stop, never repeat"]}
+          ],
+          "checkpoints": [
+            {"question": "If a decimal stops after a few digits, is it rational or irrational?", "accepted_answers": ["rational", "rational number", "it stops so rational", "terminating decimal"], "hint": "Think of 2.5 metres of cloth — it stops. What family does that belong to?", "correct_feedback": "Exactly! Stopping decimals are rational (Q).", "retry_feedback": "Remember: if it stops or repeats, it's rational. Only if it goes on forever with no pattern is it irrational."}
+          ]
+        },
+        {
+          "id": "mc1-s2-show-terminating",
+          "narration": "A rational number (ناطق عدد) is any number that can be written as p/q where p and q are integers and q ≠ 0. Its decimal either terminates (stops): 1/4 = 0.25, 3/8 = 0.375, 4/5 = 0.8. Tumhari chai ki qeemat Rs 12.00 bhi rational hai kyunke woh rukti hai! (PCTB Mathematics-9, PDF pages 5-6, printed pages 3-4)",
+          "caption": "Show: Rational Numbers — Terminating Decimals",
+          "animation_actions": [
+            {"action": "show_number_line", "at": 0.0, "from": -1.0, "to": 2.0},
+            {"action": "mark_point", "at": 1.0, "value": 0.25, "label": "1/4 = 0.25"},
+            {"action": "mark_point", "at": 2.0, "value": 0.375, "label": "3/8 = 0.375"},
+            {"action": "show_caption", "at": 3.0, "text": "Terminating = Rational"}
+          ],
+          "checkpoints": [
+            {"question": "Is 0.25 a rational or an irrational number — and why?", "accepted_answers": ["rational", "rational because it terminates", "terminating decimal", "rational, it stops", "rational number", "rational because it stops"], "hint": "0.25 = 1/4. Does its decimal stop or go on forever?", "correct_feedback": "Rational — 0.25 = 1/4 is a terminating decimal (PDF page 5).", "retry_feedback": "Remember: terminating or repeating = rational. 0.25 stops after two digits."}
+          ]
+        },
+        {
+          "id": "mc1-s3-do-daily-life",
+          "narration": "Do: Look around your daily life. Rickshaw fare Rs 45.75 — terminates! Cricket average 45.333... — repeats! Chai price Rs 12.00 — terminates! All rational. Point to three things in your room with terminating decimals. (PCTB Mathematics-9, PDF pages 5-6)",
+          "caption": "Do: Spot Rationals in Daily Life",
+          "animation_actions": [
+            {"action": "show_number_line", "at": 0.0, "from": -1.0, "to": 3.0},
+            {"action": "show_caption", "at": 0.5, "text": "Rs 45.75 rickshaw fare — terminates. Rational!"},
+            {"action": "show_caption", "at": 1.5, "text": "Cricket average 45.333... — repeats. Rational!"},
+            {"action": "show_caption", "at": 2.5, "text": "Chai Rs 12.00 — terminates. Rational!"}
+          ],
+          "checkpoints": [
+            {"question": "Is a cricket player's batting average of 45.333... rational or irrational?", "accepted_answers": ["rational", "rational because it repeats", "repeating decimal", "it repeats so rational", "rational number"], "hint": "45.333... repeats the digit 3 forever. Does it stop, repeat, or go on with no pattern?", "correct_feedback": "Correct! It repeats forever, so it's rational — just like 0.333... = 1/3.", "retry_feedback": "Remember: repeating decimals are rational. Only never-ending, never-repeating decimals are irrational."}
+          ]
+        },
+        {
+          "id": "mc1-s4-lock-terminating",
+          "narration": "Lock it in! Recap: terminating or repeating decimal = rational. Bazaar mein kapda 2.5 metres — rational. Cricket average 45.333... — rational. Both live on the same measuring tape: the real number line. Micro-cycle 1 complete! You've earned your first mastery star! (PCTB Mathematics-9, PDF pages 5-6)",
+          "caption": "Lock: Terminating/Repeating = Rational",
+          "animation_actions": [
+            {"action": "show_number_line", "at": 0.0, "from": -2.0, "to": 3.0},
+            {"action": "mark_point", "at": 1.2, "value": 2.5, "label": "2.5 m cloth"},
+            {"action": "mark_point", "at": 2.2, "value": 1.414, "label": "√2 ribbon"},
+            {"action": "show_caption", "at": 2.8, "text": "One tape: rationals + irrationals"},
+            {"action": "reveal_bullets", "at": 3.5, "items": ["Terminating or repeating → rational (Q)", "Forever, no pattern → irrational (Q')", "Next micro-cycle: Recurring decimals!", "Mastery star unlocked!"]}
+          ],
+          "checkpoints": []
+        }
+      ]
+    },
+    {
+      "id": "mc2_recurring",
+      "title": "Micro-cycle 2: Recurring Decimals & p/q Conversion",
+      "target_minutes": 5,
+      "slides": [
+        {
+          "id": "mc2-s1-hook",
+          "narration": "Welcome back! Last time we learned terminating decimals are rational. But what about decimals that repeat forever? 0.333... 0.1666... 0.939393... These NEVER stop — but they REPEAT. Are they rational? چلو دیکھتے ہیں! (PCTB Mathematics-9, PDF pages 5-6)",
+          "caption": "Hook: Forever but Rational?",
+          "animation_actions": [
+            {"action": "show_number_line", "at": 0.0, "from": -1.0, "to": 2.0},
+            {"action": "show_caption", "at": 0.5, "text": "0.333... repeats forever..."},
+            {"action": "show_caption", "at": 1.5, "text": "0.1666... repeats forever..."},
+            {"action": "reveal_bullets", "at": 2.5, "items": ["Non-terminating BUT recurring = Rational", "Pattern repeats → can write as p/q", "Method: let x = decimal, multiply, subtract"]}
+          ],
+          "checkpoints": [
+            {"question": "Is 0.333... a rational or an irrational number?", "accepted_answers": ["rational", "rational because it repeats", "repeating decimal", "it repeats so rational", "rational number", "1/3"], "hint": "0.333... repeats the digit 3 forever. Does it stop, repeat, or go on with no pattern?", "correct_feedback": "Correct! It repeats forever, so it's rational — just like 1/3 = 0.333...", "retry_feedback": "Remember: repeating decimals are rational. Only never-ending, never-repeating decimals are irrational."}
+          ]
+        },
+        {
+          "id": "mc2-s2-show-recurring",
+          "narration": "A recurring decimal repeats a pattern forever: 0.333..., 0.1666..., 0.939393... These are ALL rational because they can be written as p/q! The textbook method: let x = 0.555..., then 10x = 5.555..., subtract to get 9x = 5, so x = 5/9. Same for 0.333... = 1/3! (PCTB Mathematics-9, PDF pages 5-6, printed pages 3-4)",
+          "caption": "Show: Recurring Decimals = Rational",
+          "animation_actions": [
+            {"action": "show_number_line", "at": 0.0, "from": -1.0, "to": 2.0},
+            {"action": "mark_point", "at": 1.0, "value": 0.333, "label": "0.333... = 1/3"},
+            {"action": "mark_point", "at": 2.0, "value": 0.166, "label": "0.1666... = 1/6"},
+            {"action": "show_caption", "at": 3.0, "text": "0.939393... = 93/99 = 31/33 (Example 3)"}
+          ],
+          "checkpoints": [
+            {"question": "Is 0.333... a rational or an irrational number?", "accepted_answers": ["rational", "rational because it repeats", "repeating decimal", "it repeats so rational", "rational number", "1/3"], "hint": "0.333... repeats the digit 3 forever. Does it stop, repeat, or go on with no pattern?", "correct_feedback": "Correct! It repeats forever, so it's rational — just like 1/3 = 0.333...", "retry_feedback": "Remember: repeating decimals are rational. Only never-ending, never-repeating decimals are irrational."}
+          ]
+        },
+        {
+          "id": "mc2-s3-do-worked-example",
+          "narration": "Do: Let's work through textbook Example 3 together. Convert 0.93̅ (0.939393...) to p/q form. Let x = 0.939393... Multiply by 100 (2 digits repeat): 100x = 93.939393... Subtract: 100x - x = 93. So 99x = 93, x = 93/99 = 31/33. Watch the animation! (PCTB Mathematics-9, PDF page 8, printed page 6)",
+          "caption": "Do: Convert 0.93̅ to p/q — Textbook Example 3",
+          "animation_actions": [
+            {"action": "show_number_line", "at": 0.0, "from": 0.0, "to": 1.0},
+            {"action": "mark_point", "at": 1.0, "value": 0.0, "label": "x = 0.939393..."},
+            {"action": "show_caption", "at": 2.0, "text": "100x = 93.939393..."},
+            {"action": "show_caption", "at": 3.0, "text": "99x = 93"},
+            {"action": "mark_point", "at": 3.5, "value": 0.9393, "label": "x = 31/33 ≈ 0.939"},
+            {"action": "show_caption", "at": 4.5, "text": "Verified: 31 ÷ 33 = 0.939393... ✓"}
+          ],
+          "checkpoints": [
+            {"question": "What do you multiply by when 2 digits repeat (like 0.93̅)?", "accepted_answers": ["100", "multiply by 100", "times 100", "10^2"], "hint": "0.93̅ has '93' repeating — that's 2 digits. What power of 10 has 2 zeros?", "correct_feedback": "Right! 2 repeating digits → multiply by 100 (10²). For 1 digit, multiply by 10.", "retry_feedback": "Count the repeating digits: '93' is 2 digits. The multiplier is 10^2 = 100."}
+          ]
+        },
+        {
+          "id": "mc2-s4-practice",
+          "narration": "Practice: Convert 0.5̅ (0.5555...) to p/q form using the textbook method. Let x = 0.555... Multiply by 10 (one digit repeats). Subtract x from 10x. Solve for x.",
+          "caption": "Practice: Convert 0.5̅ to p/q",
+          "animation_actions": [
+            {"action": "show_number_line", "at": 0.0, "from": 0.0, "to": 1.0},
+            {"action": "mark_point", "at": 1.0, "value": 0.555, "label": "0.5̅ = 5/9"},
+            {"action": "show_caption", "at": 2.0, "text": "Textbook Example 3: 0.5̅ = 5/9"}
+          ],
+          "checkpoints": [
+            {"question": "What is 0.5̅ (0.5555...) as a fraction?", "accepted_answers": ["5/9", "five ninths", "5 divided by 9"], "hint": "Let x = 0.555... Multiply by 10 (one digit repeats). Subtract and solve.", "correct_feedback": "Yes! 0.5̅ = 5/9 (Textbook Example 3, PDF page 8).", "retry_feedback": "Textbook Example 3 shows exactly this: let x = 0.555..., then 10x = 5.555..., subtract to get 9x = 5, so x = 5/9."}
+          ]
+        },
+        {
+          "id": "mc2-s5-lock-recurring",
+          "narration": "Lock it in! Recap: recurring decimals repeat a pattern forever — they're rational! Method: let x = decimal, multiply by 10^n (n = repeating digits), subtract, solve for x. 0.5̅ = 5/9, 0.333... = 1/3, 0.93̅ = 31/33. You've mastered recurring decimals! Next: the combined quiz! (PCTB Mathematics-9, PDF pages 5-8)",
+          "caption": "Lock: Recurring = Rational, Conversion Mastered",
+          "animation_actions": [
+            {"action": "show_number_line", "at": 0.0, "from": -2.0, "to": 3.0},
+            {"action": "mark_point", "at": 1.2, "value": 0.25, "label": "0.25 = 1/4"},
+            {"action": "mark_point", "at": 2.2, "value": 0.333, "label": "0.333... = 1/3"},
+            {"action": "mark_point", "at": 2.8, "value": 0.939, "label": "0.93̅ = 31/33"},
+            {"action": "show_caption", "at": 2.8, "text": "All rational — densest on the line!"},
+            {"action": "reveal_bullets", "at": 3.5, "items": ["Recurring = Rational (Q)", "Multiply by 10^n, subtract, solve", "Next: Combined Quiz!", "Mastery star unlocked!"]}
+          ],
+          "checkpoints": []
+        }
+      ]
+    }
+  ],
+  "schema_version": 2,
+  "topic_id": "math.u01.rational-numbers",
+  "title": "Rational Numbers",
+  "language": "English with Urdu Nastaliq script (e.g. 'چلو', 'دیکھو', 'سمجھ آیا؟')",
+  "source_pages": [
+    {
+      "pdf_file": "page1-150.pdf",
+      "pdf_page": 3,
+      "printed_page": 1,
+      "sections": "1.1 Introduction to Real Numbers (unit intro); 1.1.1 Combination of Rational and Irrational Numbers (R = Q ∪ Q')",
+      "ocr_quality": "Good at 150 DPI; 300 DPI re-scan confirmed wording."
+    },
+    {
+      "pdf_file": "page1-150.pdf",
+      "pdf_page": 5,
+      "printed_page": 3,
+      "sections": "1.1.2 Decimal Representation of Rational Numbers: terminating decimal definition; examples 1/4=0.25, 8/25=0.32, 3/8=0.375, 4/5=0.8",
+      "ocr_quality": "150 DPI plus 300 DPI re-scan; fractions confirmed as 1/4, 8/25, 3/8, 4/5."
+    },
+    {
+      "pdf_file": "page1-150.pdf",
+      "pdf_page": 6,
+      "printed_page": 4,
+      "sections": "1.1.2 (ii) Non-terminating and recurring decimals (0.333..., 0.1666..., 0.44444...); 1.1.3 Decimal Representation of Irrational Numbers; pi = 3.1415926535897932..., e = 2.71828182845904..., sqrt(2) = 1.41421356237309...; Example 1 classifying five decimals (iv) 3.36788542... irrational",
+      "ocr_quality": "Good; sqrt(2) digit expansion read from the listed bullet."
+    },
+    {
+      "pdf_file": "page1-150.pdf",
+      "pdf_page": 7,
+      "printed_page": 5,
+      "sections": "1.1.4 Representation of Rational and Irrational Numbers on Number Line; Example 2: sqrt(5) = 2.236... via right triangle mOA=2, mAB=1, Pythagoras gives mOB=sqrt(5), arc from O marks point P, |OP|=sqrt(5)",
+      "ocr_quality": "Ambiguous at 150 DPI; fully verified with 300 DPI re-scan."
+    },
+    {
+      "pdf_file": "page1-150.pdf",
+      "pdf_page": 8,
+      "printed_page": 6,
+      "sections": "Example 3: converting recurring decimals to p/q form (0.5-bar = 5/9, 0.93-bar = 93/99 = 31/33); Example 4: two rational numbers between 2 and 3 are 5/2 and 11/4; 1.1.5 Properties of Real Numbers heading",
+      "ocr_quality": "Verified with 300 DPI re-scan: 5/2 and 11/4 confirmed."
+    }
+  ],
+  "explanation": "A rational number (ناطق عدد) is any number that can be written as a fraction p/q where p and q are integers and q ≠ 0. The word 'rational' comes from 'ratio'. Every integer is rational (e.g., 5 = 5/1). Decimals that terminate (stop) like 0.25 = 1/4, 3/8 = 0.375 or repeat a pattern forever like 0.333..., 0.939393... are rational. On the number line, rationals are dense — between any two rationals there's another rational!",
+  "pakistani_life_example": "At the Karachi bazaar, you buy 2.5 kg of mangoes for Rs 375. The price per kg is 375/2.5 = 150 — a terminating decimal, hence rational. Your rickshaw fare is Rs 45.75 — also rational. But the diagonal of a square courtyard tile of side 1 metre is √2 = 1.41421... — it never ends and never repeats, so it's irrational. Both rational and irrational numbers live on the same measuring tape: the real number line R = Q ∪ Q'.",
+  "worked_example": {
+    "title": "Convert recurring decimal 0.93̅ to p/q form (textbook Example 3)",
+    "steps": [
+      "Let x = 0.939393... (the bar over 93 means '93' repeats forever).",
+      "Multiply by 100 (since 2 digits repeat): 100x = 93.939393...",
+      "Subtract the original: 100x - x = 93.939393... - 0.939393... = 93.",
+      "So 99x = 93, therefore x = 93/99 = 31/33 after simplifying.",
+      "Check: 31 ÷ 33 = 0.939393... ✓"
+    ],
+    "answer": "0.93̅ = 31/33",
+    "citation": "PCTB Mathematics-9, page1-150.pdf PDF page 8 (printed page 6), Example 3"
+  },
+  "practice": [
+    {
+      "id": "practice.recurring-to-fraction",
+      "prompt": "Convert 0.5̅ (0.5555...) to p/q form using the textbook method.",
+      "hint": "Let x = 0.555... Multiply by 10 (one digit repeats). Subtract x from 10x. Solve for x.",
+      "solution": "Let x = 0.555... Then 10x = 5.555... Subtract: 10x - x = 5.555... - 0.555... = 5. So 9x = 5, and x = 5/9.",
+      "citation": "PCTB Mathematics-9, page1-150.pdf PDF page 8 (printed page 6), Example 3 (0.5̅ = 5/9)"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "quiz.rational.terminating",
+      "text": "Which of the following is a terminating decimal (hence rational)?",
+      "choices": ["π = 3.1415926535...", "√2 = 1.41421356...", "0.375", "0.1010010001..."],
+      "correct_index": 2,
+      "explanation": "0.375 stops after 3 digits, so it terminates. All terminating decimals are rational (0.375 = 3/8). The other three go on forever without a repeating pattern, so they are irrational.",
+      "citation": "PCTB Mathematics-9, page1-150.pdf PDF page 5 (printed page 3), Section 1.1.2"
+    },
+    {
+      "id": "quiz.rational.recurring",
+      "text": "The recurring decimal 0.333... equals which fraction?",
+      "choices": ["1/2", "1/3", "3/10", "33/100"],
+      "correct_index": 1,
+      "explanation": "Let x = 0.333... Then 10x = 3.333... Subtract: 10x - x = 3, so 9x = 3, thus x = 3/9 = 1/3. The textbook also lists 0.333... as a non-terminating recurring decimal that is rational.",
+      "citation": "PCTB Mathematics-9, page1-150.pdf PDF page 6 (printed page 4) lists 0.333... as recurring; PDF page 8 (printed page 6), Example 3 shows method (0.5̅ = 5/9)"
+    },
+    {
+      "id": "quiz.rational.between",
+      "text": "Which two rational numbers lie between 2 and 3? (Textbook Example 4)",
+      "choices": ["1/2 and 2/3", "5/2 and 11/4", "π and e", "√2 and √3"],
+      "correct_index": 1,
+      "explanation": "The textbook Example 4 states two rational numbers between 2 and 3 are 5/2 = 2.5 and 11/4 = 2.75. Both are fractions of integers, hence rational, and both lie strictly between 2 and 3.",
+      "citation": "PCTB Mathematics-9, page1-150.pdf PDF page 8 (printed page 6), Example 4"
+    }
+  ],
+  "angel_replies": [
+    {"id": "angel.rational.welcome", "intent": "explain_again", "mood": "happy", "text": "چلو، ایک بار پھر! ناطق اعداد (Rational Numbers) وہ ہیں جو کسر p/q کی صورت میں لکھے جاسکیں، جہاں p اور q صحیح اعداد ہوں اور q صفر نہ ہو۔ جیسے 0.25 = 1/4، یا 0.333... = 1/3۔ ہر صحیح عدد بھی ناطق ہے کیونکہ 5 = 5/1 لکھ سکتے ہیں۔"},
+    {"id": "angel.rational.hint", "intent": "give_hint", "mood": "thinking", "text": "اناش: خود سے پوچھو — کیا десятични رقم رکتی ہے؟ 반복 karti ہے؟ یا ہمیشہ چلتی رہتی ہے بلا قواعد؟ رکتی یا 반복 = ناطق (Rational). ہمیشہ بیکاہو = غیر ناطق (Irrational)."},
+    {"id": "angel.rational.quiz_invite", "intent": "quiz_me", "mood": "excited", "text": "تیار ہو ٹیسٹ کے لیے؟ تین سوالات، بس وہی جو ابھی سیکھا — terminating، recurring، اور p/q form। وقت لو، بتا، تم کر سکتی ہو!"},
+    {"id": "angel.rational.wrong_answer", "intent": "why_wrong", "mood": "neutral", "text": "کوئی بات نہیں — چھوٹی سی غلتی! دوبارہ چیک کرو: کیا десятичной رقم روکتی ہے، دوہراتی ہے، یا بے بنیاد چلتی رہتی ہے؟ ایک بار چیک کرنے سے جواب صاف ہو جائیگا۔"},
+    {"id": "angel.rational.encourage", "intent": "encouragement", "mood": "happy", "text": "ش zabردست! تم بہتر ہو رہی ہو۔ گنتی کا نظام ہزاروں سال لگا بننے میں — تم ایک یونٹ میں سیکھ رہی ہو۔ شاباش، جاری رکھو!"},
+    {"id": "angel.rational.smalltalk", "intent": "smalltalk", "mood": "neutral", "text": "میں ٹھیک ہوں، شکریہ! میں اینجل ہوں، تمہاری سٹڈی بڈی۔ جب چاہو، ناطق اعداد دوبارہ سمجھ سکتے ہیں، هنٹ لے سکتے ہو، یا کوئز شروع کر سکتے ہو — بس بتاو."},
+    {"id": "angel.rational.frustration", "intent": "frustration_recovery", "mood": "thinking", "text": "کوئی بات نہیں اگر پہلے mushkil لگے۔ بڑے بڑے ریاضی دان بھی اُلجھے تھے۔ آؤ ایک decimal لو — 0.25 یا 0.333... — اور بتاؤ کہ وہ رکتی ہے یا دوہراتی ہے۔ وہاں سے شروع کریں گے۔"},
+    {"id": "angel.rational.joke", "intent": "joke", "mood": "happy", "text": "ناطق عدد کبھی late کیوں نہیں ہوتا؟ کیونکہ وہ ہمیشہ پورا ہوتا ہے — terminate جو ہوتا ہے! ہاہا — لekin بصیرت یہ ہے کہ terminating decimal ہمیشہ rational ہوتا ہے۔"},
+    {"id": "angel.rational.fun_fact", "intent": "fun_fact", "mood": "excited", "text": "مذہ چھوٹا факт: قدیم ہندوستانیوں نے صفر اور десятичной نظام کا اختراع کیا تھا جو آج ہم استعمال کرتے ہیں! جب تم 0.25 لکھتی ہو، تو وہ ریاضی استعمال کر رہی ہو جو ہمارے حصہ میں پیدا ہوئی تھی!"},
+    {"id": "angel.rational.study_buddy", "intent": "study_buddy", "mood": "neutral", "text": "میں تمہارے ساتھ ہوں — آپکی سٹڈی بڈی۔ ہم ایک سلیک، پھر ایک چیک پوائنٹ، پھر ایک کئز سوالات کریں گے۔ آہستہ آہستہ، جیسے رکشہ چلتا ہے۔"},
+    {"id": "angel.rational.progress_celebration", "intent": "progress_celebration", "mood": "excited", "text": "شاباش! تم نے ناطق اعداد ذاتی کرنا — وہ جو ختم ہوتے ہیں یا دوہراتے ہیں، اور غیر ناطق جو kabi ختم نہیں ہوتے۔ ایک ستارہ تمہارے علم کے نقشے پر چمکا!"},
+    {"id": "angel.rational.xp", "intent": "xp_award", "mood": "happy", "text": "+10 XP for completing the Rational Numbers lesson! You're leveling up your math brain, beta."},
+    {"id": "angel.rational.combo", "intent": "combo_streak", "mood": "excited", "text": "Combo streak! Three correct answers in a row — you're on fire! Keep this momentum going."},
+    {"id": "angel.rational.growth_mindset", "intent": "growth_mindset", "mood": "thinking", "text": "You haven't mastered this YET. That's the magic word — YET. Every mistake is just a step closer to getting it right."}
+  ],
+  "teaching_animation": {
+    "title": "The Rational Number Line",
+    "steps": [
+      {"order": 1, "action": "show_number_line", "caption": "This is the number line — home of every rational number."},
+      {"order": 2, "action": "mark_point", "value": 0.25, "label": "0.25", "kind": "rational", "caption": "1/4 = 0.25 terminates: it stops. Rational!"},
+      {"order": 3, "action": "mark_point", "value": 0.333, "label": "0.333...", "kind": "rational", "caption": "1/3 = 0.333... repeats forever. Still rational!"},
+      {"order": 4, "action": "mark_point", "value": 2.5, "label": "2.5", "kind": "rational", "caption": "5/2 = 2.5 terminates — between 2 and 3. Rational!"},
+      {"order": 4, "action": "mark_point", "value": 2.75, "label": "2.75", "kind": "rational", "caption": "11/4 = 2.75 — another rational between 2 and 3."},
+      {"order": 6, "action": "show_caption", "caption": "Rationals are dense: between any two, there's always another!"}
+    ]
+  },
+  "world_activity": {
+    "version": 2,
+    "number_line": {"min_value": -4.0, "max_value": 4.0, "title": "The Rational Number Line"},
+    "marker_tasks": [
+      {"id": "activity.task.025", "prompt": "Walk the marker to 1/4 = 0.25 (a terminating decimal — rational).", "target_value": 0.25, "tolerance": 0.15, "kind": "rational", "explain_correct": "0.25 stops after two digits, and every terminating decimal is a rational number (0.25 = 1/4).", "explain_wrong": "Not there yet — 0.25 lies one quarter of the way from 0 to 1. Terminating decimals like this are rational.", "citation": "PCTB Mathematics-9, page1-150.pdf PDF page 5 (printed page 3), Section 1.1.2"},
+      {"id": "activity.task.recurring", "prompt": "Now mark 1/3 = 0.333... (a recurring decimal — still rational!).", "target_value": 0.333, "tolerance": 0.15, "kind": "rational", "explain_correct": "0.333... repeats one digit forever, and non-terminating recurring decimals are rational (0.333... = 1/3).", "explain_wrong": "1/3 = 0.333... is just one-third of the way from 0 to 1. Recurring decimals are rational!", "citation": "PCTB Mathematics-9, page1-150.pdf PDF page 6 (printed page 4), Sections 1.1.2-1.1.3"},
+      {"id": "activity.task.2p5", "prompt": "Finally, mark 2.5 = 5/2 — a rational number between 2 and 3 (textbook Example 4).", "target_value": 2.5, "tolerance": 0.15, "kind": "rational", "explain_correct": "2.5 = 5/2 terminates, so it's rational. The textbook lists 5/2 and 11/4 as two rationals between 2 and 3.", "explain_wrong": "2.5 is exactly halfway between 2 and 3. It's 5/2, a fraction of integers — so rational!", "citation": "PCTB Mathematics-9, page1-150.pdf PDF page 8 (printed page 6), Example 4"}
+    ],
+    "quiz_orbs": [
+      {"id": "activity.orb.terminating", "value": -2.0, "statement": "Every terminating decimal is a rational number.", "is_true": true, "explain": "A terminating decimal can always be written as p/q (0.25 = 1/4), so it is rational.", "citation": "PCTB Mathematics-9, page1-150.pdf PDF page 5 (printed page 3), Section 1.1.2"},
+      {"id": "activity.orb.recurring", "value": 0.0, "statement": "0.333... is an irrational number.", "is_true": false, "explain": "0.333... repeats one digit forever, and the book says non-terminating RECURRING decimals are rational. (In fact 0.333... = 1/3.)", "citation": "PCTB Mathematics-9, page1-150.pdf PDF page 6 (printed page 4), Sections 1.1.2-1.1.3"},
+      {"id": "activity.orb.between", "value": 2.5, "statement": "There exist rational numbers between any two distinct rational numbers.", "is_true": true, "explain": "Rationals are dense — between 2 and 3 we have 5/2, 11/4, and infinitely many more!", "citation": "PCTB Mathematics-9, page1-150.pdf PDF page 8 (printed page 6), Example 4"}
+    ]
+  },
+  "slides": []
+}

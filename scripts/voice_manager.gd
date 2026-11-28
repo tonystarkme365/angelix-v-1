@@ -1,5 +1,5 @@
 extends RefCounted
-class_name VoiceManager
+class_name VoiceManagerTTS
 ## Offline TTS wrapper using ONLY the Godot 4.7 DisplayServer API verified
 ## against the real 4.7.2 binary (ClassDB dump, tools/dump_tts_api.gd):
 ##   tts_speak(text: String, voice: String, volume: float, pitch: float,

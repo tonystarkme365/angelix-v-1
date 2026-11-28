@@ -1,0 +1,23 @@
+var target = "9th Class"
+var root_node = tree.current_scene
+var stack = [root_node]
+var found = null
+while not stack.is_empty() and found == null:
+    var n = stack.pop_back()
+    if n is Button:
+        var inner = [n]
+        while not inner.is_empty():
+            var m = inner.pop_back()
+            if m is Label and str(m.text) == target:
+                found = n
+                break
+            for cc in m.get_children():
+                inner.push_back(cc)
+        if found != null:
+            break
+    for c in n.get_children():
+        stack.push_back(c)
+if found != null:
+    found.emit_signal("pressed")
+    return "clicked:" + target
+return "not_found:" + target

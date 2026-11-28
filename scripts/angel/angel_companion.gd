@@ -52,7 +52,7 @@ var state_machine: AnimationNodeStateMachinePlayback
 var sprite: AnimatedSprite2D
 var speech_bubble: SpeechBubble
 var expression_sprite: Sprite2D
-var wing_sprite: Sprite2D
+var wing_sprite: AnimatedSprite2D
 var halo_sprite: Sprite2D
 
 ## Personality & Memory
@@ -166,14 +166,14 @@ func _create_default_animations():
 	idle_anim.loop_mode = Animation.LOOP_LINEAR
 	
 	# Body position track
-	var pos_track = idle_anim.add_track(Animation.TYPE_POSITION_2D)
+	var pos_track = idle_anim.add_track(0)
 	idle_anim.track_set_path(pos_track, "BodySprite:position")
 	idle_anim.track_insert_key(pos_track, 0.0, Vector2(0, 0))
 	idle_anim.track_insert_key(pos_track, 2.0, Vector2(0, -3))
 	idle_anim.track_insert_key(pos_track, 4.0, Vector2(0, 0))
 	
 	# Wing flap track
-	var wing_track = idle_anim.add_track(Animation.TYPE_POSITION_2D)
+	var wing_track = idle_anim.add_track(0)
 	idle_anim.track_set_path(wing_track, "Wings:position")
 	idle_anim.track_insert_key(wing_track, 0.0, Vector2(0, 0))
 	idle_anim.track_insert_key(wing_track, 0.5, Vector2(0, -5))
@@ -188,7 +188,7 @@ func _create_default_animations():
 	var walk_anim = Animation.new()
 	walk_anim.length = 1.0
 	walk_anim.loop_mode = Animation.LOOP_LINEAR
-	walk_anim.add_track(Animation.TYPE_POSITION_2D)
+	walk_anim.add_track(0)
 	walk_anim.track_set_path(0, "BodySprite:position")
 	walk_anim.track_insert_key(0, 0.0, Vector2(0, 0))
 	walk_anim.track_insert_key(0, 0.25, Vector2(0, -5))
@@ -201,7 +201,7 @@ func _create_default_animations():
 	var fly_anim = Animation.new()
 	fly_anim.length = 0.8
 	fly_anim.loop_mode = Animation.LOOP_LINEAR
-	fly_anim.add_track(Animation.TYPE_POSITION_2D)
+	fly_anim.add_track(0)
 	fly_anim.track_set_path(0, "BodySprite:position")
 	fly_anim.track_insert_key(0, 0.0, Vector2(0, 0))
 	fly_anim.track_insert_key(0, 0.2, Vector2(0, -10))
@@ -214,7 +214,7 @@ func _create_default_animations():
 	var hover_anim = Animation.new()
 	hover_anim.length = 2.0
 	hover_anim.loop_mode = Animation.LOOP_LINEAR
-	hover_anim.add_track(Animation.TYPE_POSITION_2D)
+	hover_anim.add_track(0)
 	hover_anim.track_set_path(0, "BodySprite:position")
 	hover_anim.track_insert_key(0, 0.0, Vector2(0, 0))
 	hover_anim.track_insert_key(0, 0.5, Vector2(0, -15))
@@ -227,7 +227,7 @@ func _create_default_animations():
 	var think_anim = Animation.new()
 	think_anim.length = 3.0
 	think_anim.loop_mode = Animation.LOOP_LINEAR
-	think_anim.add_track(Animation.TYPE_POSITION_2D)
+	think_anim.add_track(0)
 	think_anim.track_set_path(0, "BodySprite:position")
 	think_anim.track_insert_key(0, 0.0, Vector2(0, 0))
 	think_anim.track_insert_key(0, 1.0, Vector2(-5, -5))
@@ -239,7 +239,7 @@ func _create_default_animations():
 	var speak_anim = Animation.new()
 	speak_anim.length = 1.0
 	speak_anim.loop_mode = Animation.LOOP_LINEAR
-	speak_anim.add_track(Animation.TYPE_POSITION_2D)
+	speak_anim.add_track(0)
 	speak_anim.track_set_path(0, "BodySprite:position")
 	speak_anim.track_insert_key(0, 0.0, Vector2(0, 0))
 	speak_anim.track_insert_key(0, 0.3, Vector2(0, -3))
@@ -250,7 +250,7 @@ func _create_default_animations():
 	var listen_anim = Animation.new()
 	listen_anim.length = 2.0
 	listen_anim.loop_mode = Animation.LOOP_LINEAR
-	listen_anim.add_track(Animation.TYPE_POSITION_2D)
+	listen_anim.add_track(0)
 	listen_anim.track_set_path(0, "BodySprite:position")
 	listen_anim.track_insert_key(0, 0.0, Vector2(0, 0))
 	listen_anim.track_insert_key(0, 0.5, Vector2(3, -2))
@@ -263,7 +263,7 @@ func _create_default_animations():
 	var celebrate_anim = Animation.new()
 	celebrate_anim.length = 2.0
 	celebrate_anim.loop_mode = Animation.LOOP_LINEAR
-	celebrate_anim.add_track(Animation.TYPE_POSITION_2D)
+	celebrate_anim.add_track(0)
 	celebrate_anim.track_set_path(0, "BodySprite:position")
 	celebrate_anim.track_insert_key(0, 0.0, Vector2(0, 0))
 	celebrate_anim.track_insert_key(0, 0.3, Vector2(0, -20))
@@ -276,7 +276,7 @@ func _create_default_animations():
 	var sad_anim = Animation.new()
 	sad_anim.length = 3.0
 	sad_anim.loop_mode = Animation.LOOP_LINEAR
-	sad_anim.add_track(Animation.TYPE_POSITION_2D)
+	sad_anim.add_track(0)
 	sad_anim.track_set_path(0, "BodySprite:position")
 	sad_anim.track_insert_key(0, 0.0, Vector2(0, 0))
 	sad_anim.track_insert_key(0, 1.0, Vector2(0, 5))
@@ -287,7 +287,7 @@ func _create_default_animations():
 	var greeting_anim = Animation.new()
 	greeting_anim.length = 2.0
 	greeting_anim.loop_mode = Animation.LOOP_LINEAR
-	greeting_anim.add_track(Animation.TYPE_POSITION_2D)
+	greeting_anim.add_track(0)
 	greeting_anim.track_set_path(0, "BodySprite:position")
 	greeting_anim.track_insert_key(0, 0.0, Vector2(0, 0))
 	greeting_anim.track_insert_key(0, 0.5, Vector2(0, -15))
@@ -300,7 +300,7 @@ func _create_default_animations():
 	var sleep_anim = Animation.new()
 	sleep_anim.length = 4.0
 	sleep_anim.loop_mode = Animation.LOOP_LINEAR
-	sleep_anim.add_track(Animation.TYPE_POSITION_2D)
+	sleep_anim.add_track(0)
 	sleep_anim.track_set_path(0, "BodySprite:position")
 	sleep_anim.track_insert_key(0, 0.0, Vector2(0, 0))
 	sleep_anim.track_insert_key(0, 1.0, Vector2(0, 3))
@@ -308,86 +308,6 @@ func _create_default_animations():
 	sleep_anim.track_insert_key(0, 3.0, Vector2(0, 3))
 	sleep_anim.track_insert_key(0, 4.0, Vector2(0, 0))
 	animation_player.add_animation("sleep", sleep_anim)
-
-func _ready():
-	_setup_nodes()
-	_setup_animation_tree()
-	_setup_animations()
-	add_to_group("angel")
-
-func _setup_nodes():
-	# Main body sprite
-	sprite = get_node_or_null("BodySprite")
-	if not sprite:
-		sprite = AnimatedSprite2D.new()
-		sprite.name = "BodySprite"
-		sprite.z_index = 1
-		add_child(sprite)
-	
-	# Wings
-	wing_sprite = get_node_or_null("Wings")
-	if not wing_sprite:
-		wing_sprite = AnimatedSprite2D.new()
-		wing_sprite.name = "Wings"
-		wing_sprite.z_index = 0
-		add_child(wing_sprite)
-	
-	# Halo
-	halo_sprite = get_node_or_null("Halo")
-	if not halo_sprite:
-		halo_sprite = Sprite2D.new()
-		halo_sprite.name = "Halo"
-		halo_sprite.z_index = -1
-		halo_sprite.modulate = Color(1, 0.9, 0.5, 0.6)
-		add_child(halo_sprite)
-	
-	# Animation system
-	animation_tree = get_node_or_null("AnimationTree")
-	if not animation_tree:
-		animation_tree = AnimationTree.new()
-		animation_tree.name = "AnimationTree"
-		add_child(animation_tree)
-	
-	animation_player = get_node_or_null("AnimationPlayer")
-	if not animation_player:
-		animation_player = AnimationPlayer.new()
-		animation_player.name = "AnimationPlayer"
-		add_child(animation_player)
-	
-	# Speech bubble
-	var bubble_scene = load("res://scenes/speech_bubble.tscn")
-	if bubble_scene:
-		speech_bubble = bubble_scene.instantiate()
-		speech_bubble.name = "SpeechBubble"
-		add_child(speech_bubble)
-		speech_bubble.visible = false
-	
-	# Expression overlay
-	expression_sprite = get_node_or_null("Expression")
-	if not expression_sprite:
-		expression_sprite = Sprite2D.new()
-		expression_sprite.name = "Expression"
-		expression_sprite.z_index = 10
-		add_child(expression_sprite)
-		expression_sprite.visible = false
-
-func _setup_animation_tree():
-	# Create AnimationTree with StateMachine
-	var root = AnimationNodeStateMachine.new()
-	animation_tree.tree_root = root
-	
-	# Add states
-	var states = ["Idle", "Walk", "Fly", "Hover", "Think", "Speak", "Listen", "Celebrate", "Sad", "Greeting", "Sleep"]
-	for state_name in states:
-		var anim = AnimationNodeAnimation.new()
-		anim.animation = state_name.lower()
-		root.add_node(state_name, anim, Vector2(randf_range(100, 500), randf_range(100, 300)))
-	
-	# Set default state
-	root.set_start_state("Idle")
-	
-	# Get state machine playback
-	state_machine = animation_tree.get("parameters/playback")
 	if state_machine:
 		state_machine.start("Idle")
 		state_machine.travel("Idle")
@@ -646,5 +566,3 @@ func _on_body_entered(body):
 func _on_area_entered(area):
 	if area.name == "InteractionZone":
 		_set_state(State.GREETING)
-
-(End of file - total 550+ lines)

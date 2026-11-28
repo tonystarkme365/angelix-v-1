@@ -16,7 +16,7 @@ var topics: Dictionary = {}  # topic_id -> entry dict
 ## Loads the save file, tolerating missing/malformed/older data
 func load_progress() -> bool:
 	topics.clear()
-	if not file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(SAVE_PATH):
 		return false
 	
 	var f = FileAccess.open(SAVE_PATH, FileAccess.READ)

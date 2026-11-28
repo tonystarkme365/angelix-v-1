@@ -1,27 +1,25 @@
-class_name NumberLineActivity extends Node3D
+class_name NumberLineActivity
+extends Node2D
 
 ## In-world Real Numbers activity at the Math Meadows station
 ## Builds a world-space number line from a topic JSON's optional `world_activity` section
-## All geometry is low-poly Godot primitives; no navigation and no extra physics bodies beyond orb triggers
+## All geometry uses Godot 2D primitives: ColorRect, Polygon2D, Label
 
-[Signal]
-Signal ActivityCompleted
-[Signal]
-Signal OpenLessonRequested
-[Signal]
-Signal TaskChanged(Prompt: String)
+signal activity_completed
+signal open_lesson_requested
+signal task_changed(prompt: String)
 
 const OrbScene = "res://scenes/quiz_orb.tscn"
 
-private const Color ColBar = Color(0.85, 0.9, 1.0)
-private const Color ColTick = Color(0.6, 0.68, 0.9)
-private const Color ColRational = Color(0.3, 0.85, 0.6)
-private const Color ColIrrational = Color(1.0, 0.72, 0.25)
-private const Color ColMarker = Color(1.0, 0.45, 0.45)
-private const Color ColOrbOk = Color(0.4, 0.9, 0.6)
-private const Color ColOrbBad = Color(0.95, 0.45, 0.45)
+const COL_BAR = Color(0.85, 0.9, 1.0)
+const COL_TICK = Color(0.6, 0.68, 0.9)
+const COL_RATIONAL = Color(0.3, 0.85, 0.6)
+const COL_IRRATIONAL = Color(1.0, 0.72, 0.25)
+const COL_MARKER = Color(1.0, 0.45, 0.45)
+const COL_ORB_OK = Color(0.4, 0.9, 0.6)
+const COL_ORB_BAD = Color(0.95, 0.45, 0.45)
 
-@export var MarkerStep: float = 0.25
+@export var marker_step: float = 0.25
 
 var _cfg: Dictionary = {}
 var _marker_tasks: Array = []
@@ -33,289 +31,275 @@ var _spawned: Array = []
 var _line_x0: float = -6.0
 var _line_x1: float = 6.0
 
-var _status: Label3D
-var _marker: Node3D
-var _marker_label: Label3D
+@onready var _status: Label = $Status
+@onready var _marker: Node2D = $Marker
+@onready var _marker_label: Label = $Marker/MarkerLabel
 
-func _ready():
-    _status = GetNode<Label3D>("Status")
-    _line_x0 = -6.0
-    _line_x1 = 6.0
+func _ready() -> void:
+	_line_x0 = -6.0
+	_line_x1 = 6.0
 
 ## cfg: the parsed `world_activity` Dictionary (may be empty/invalid)
-func _Setup(cfg: Variant) -> void:
-    _cfg.Clear()
-    _marker_tasks.Clear()
-    
-    if not (cfg is Dictionary):
-        PushError("NumberLineActivity: world_activity is not a Dictionary; using fallback.")
-        _BuildFallback()
-        return
-    
-    var d = cfg
-    var nl = d.Get("number_line", {})
-    if not (nl is Dictionary):
-        PushError("NumberLineActivity: number_line section invalid; using fallback.")
-        _BuildFallback()
-        return
-    
-    var nld = nl
-    var mn = nld.Get("min_value", -4.0).AsSingle()
-    var mx = nld.Get("max_value", 4.0).AsSingle()
-    if IsNan(mn) or IsNan(mx) or not (mn < mx) or Abs(mn) > 100.0 or Abs(mx) > 100.0:
-        PushError("NumberLineActivity: number_line range invalid (%f..%f); using fallback." % [mn, mx])
-        _BuildFallback()
-        return
-    
-    if d.TryGetValue("marker_tasks", Variant()) and cfg["marker_tasks"] is Array:
-        var tasks = cfg["marker_tasks"]
-        for t in tasks:
-            if t is Dictionary and _ValidTask(t):
-                _marker_tasks.Append(t)
-            else:
-                PushError("NumberLineActivity: invalid marker task skipped: " + Str(t))
-    
-    if _marker_tasks.Size() == 0:
-        PushError("NumberLineActivity: no valid marker tasks; using fallback tasks.")
-        _marker_tasks = _FallbackTasks()
-    
-    _cfg = d
-    _Rebuild()
+func setup(cfg: Variant) -> void:
+	_cfg.clear()
+	_marker_tasks.clear()
+	
+	if not (cfg is Dictionary):
+		push_error("NumberLineActivity: world_activity is not a Dictionary; using fallback.")
+		_build_fallback()
+		return
+	
+	var d = cfg
+	var nl = d.get("number_line", {})
+	if not (nl is Dictionary):
+		push_error("NumberLineActivity: number_line section invalid; using fallback.")
+		_build_fallback()
+		return
+	
+	var nld = nl
+	var mn = nld.get("min_value", -4.0)
+	var mx = nld.get("max_value", 4.0)
+	if is_nan(mn) or is_nan(mx) or not (mn < mx) or abs(mn) > 100.0 or abs(mx) > 100.0:
+		push_error("NumberLineActivity: number_line range invalid (%f..%f); using fallback." % [mn, mx])
+		_build_fallback()
+		return
+	
+	if d.has("marker_tasks") and d["marker_tasks"] is Array:
+		for t in d["marker_tasks"]:
+			if t is Dictionary and _valid_task(t):
+				_marker_tasks.append(t)
+			else:
+				push_error("NumberLineActivity: invalid marker task skipped: " + str(t))
+	
+	if _marker_tasks.size() == 0:
+		push_error("NumberLineActivity: no valid marker tasks; using fallback tasks.")
+		_marker_tasks = _fallback_tasks()
+	
+	_cfg = d
+	_rebuild()
 
-func _ValidTask(t: Dictionary) -> bool:
-    if not t.TryGetValue("target_value", Variant()) or not (t["target_value"] is float or t["target_value"] is int):
-        return false
-    if not t.TryGetValue("tolerance", Variant()) or not (t["tolerance"] is float or t["tolerance"] is int) or t["tolerance"] <= 0.0:
-        return false
-    return not t.get("id", "").is_empty() and not t.get("prompt", "").is_empty()
+func _valid_task(t: Dictionary) -> bool:
+	if not t.has("target_value") or not (t["target_value"] is float or t["target_value"] is int):
+		return false
+	if not t.has("tolerance") or not (t["tolerance"] is float or t["tolerance"] is int) or t["tolerance"] <= 0.0:
+		return false
+	return not t.get("id", "").is_empty() and not t.get("prompt", "").is_empty()
 
-func _FallbackTasks() -> Array:
-    return [
-        {
-            "id": "activity.task.fallback",
-            "prompt": "Content could not be loaded - explore the line!",
-            "target_value": 1.0,
-            "tolerance": 0.5,
-            "kind": "rational",
-            "explain_correct": "1 is a real number.",
-            "explain_wrong": "Try the middle of the line.",
-            "citation": ""
-        }
-    ]
+func _fallback_tasks() -> Array:
+	return [
+		{
+			"id": "activity.task.fallback",
+			"prompt": "Content could not be loaded - explore the line!",
+			"target_value": 1.0,
+			"tolerance": 0.5,
+			"kind": "rational",
+			"explain_correct": "1 is a real number.",
+			"explain_wrong": "Try the middle of the line.",
+			"citation": ""
+		}
+	]
 
-func _BuildFallback():
-    _cfg.Clear()
-    _marker_tasks = _FallbackTasks()
-    _Rebuild()
+func _build_fallback() -> void:
+	_cfg.clear()
+	_marker_tasks = _fallback_tasks()
+	_rebuild()
 
-func _Rebuild():
-    foreach node in _spawned:
-        if IsInstanceValid(node):
-            node.QueueFree()
-    _spawned.Clear()
-    _task_index = -1
-    _tasks_done = 0
-    
-    var nld = _cfg.Get("number_line", {}).AsGodotDictionary()
-    var mn = nld.Get("min_value", -4.0).AsSingle()
-    var mx = nld.Get("max_value", 4.0).AsSingle()
-    
-    # --- Bar ---
-    var bar = MeshInstance3D.New()
-    var bar_mesh = BoxMesh.New()
-    bar_mesh.Size = Vector3(_line_x1 - _line_x0, 0.12, 0.3)
-    bar.Mesh = bar_mesh
-    var bar_mat = StandardMaterial3D.New()
-    bar_mat.AlbedoColor = ColBar
-    bar.MaterialOverride = bar_mat
-    AddChild(bar)
-    _spawned.Append(bar)
-    
-    # --- Ticks + number labels -4..4 ---
-    for n in Range(-4, 5):
-        var x = _ValueToX(n, mn, mx)
-        var tick = MeshInstance3D.New()
-        var tick_mesh = BoxMesh.New()
-        tick_mesh.Size = Vector3(0.08, 0.5, 0.12)
-        tick.Mesh = tick_mesh
-        tick.Position = Vector3(x, 0.2, 0)
-        var tm = StandardMaterial3D.New()
-        tm.AlbedoColor = ColTick
-        tick.MaterialOverride = tm
-        AddChild(tick)
-        _spawned.Append(tick)
-        
-        var lbl = Label3D.New()
-        lbl.Text = Str(n)
-        lbl.FontSize = 64
-        lbl.PixelSize = 0.005
-        lbl.Position = Vector3(x, -0.55, 0)
-        lbl.Modulate = Color(0.92, 0.95, 1.0)
-        lbl.OutlineSize = 12
-        AddChild(lbl)
-        _spawned.Append(lbl)
-    
-    # --- Marker (student moves this) ---
-    _marker = Node3D.New()
-    _marker.Position = Vector3(_ValueToX(0.0, mn, mx), 0.7, 0)
-    AddChild(_marker)
-    _spawned.Append(_marker)
-    
-    var cone = MeshInstance3D.New()
-    var cone_mesh = CylinderMesh.New()
-    cone_mesh.TopRadius = 0.0
-    cone_mesh.BottomRadius = 0.28
-    cone_mesh.Height = 0.7
-    cone.Mesh = cone_mesh
-    cone.Rotation = Vector3(PI, 0, 0)
-    var cm = StandardMaterial3D.New()
-    cm.AlbedoColor = ColMarker
-    cm.EmissionEnabled = true
-    cm.Emission = ColMarker
-    cm.EmissionEnergyMultiplier = 0.6
-    cone.MaterialOverride = cm
-    _marker.AddChild(cone)
-    
-    _marker_label = Label3D.New()
-    _marker_label.FontSize = 56
-    _marker_label.PixelSize = 0.005
-    _marker_label.Position = Vector3(0, 0.85, 0)
-    _marker_label.Modulate = ColMarker
-    _marker_label.OutlineSize = 10
-    _marker.AddChild(_marker_label)
-    _marker_value = 0.0
-    _UpdateMarkerLabel()
-    
-    # --- Quiz orbs from data ---
-    var orbs = _cfg.Get("quiz_orbs", [])
-    var orb_scene = ResourceLoader.Load(PackedScene, OrbScene)
-    if orbs.VariantType == Variant.Type.Array:
-        foreach od in orbs.AsGodotArray():
-            if od.VariantType != Variant.Type.Dictionary:
-                PushError("NumberLineActivity: invalid quiz orb skipped.")
-                continue
-            var orb_cfg = od.AsGodotDictionary()
-            if not orb_cfg.TryGetValue("value", Variant()) or not (orb_cfg["value"].VariantType == Variant.Type.Float or orb_cfg["value"].VariantType == Variant.Type.Int):
-                PushError("NumberLineActivity: orb '%s' has no numeric value; skipped." % [orb_cfg.Get("id", "?")])
-                continue
-            var orb = orb_scene.Instantiate()
-            orb.Value = orb_cfg.Get("value", 0.0).AsSingle()
-            orb.Statement = orb_cfg.Get("statement", "").ToString()
-            orb.IsTrue = orb_cfg.Get("is_true", false).AsBool()
-            orb.Explain = orb_cfg.Get("explain", "").ToString()
-            orb.ValueToX = Callable.From(_ValueToX).Bind(mn, mx)
-            AddChild(orb)
-            orb.Answered.Connect(_OnOrbAnswered)
-            _spawned.Append(orb)
-    
-    _NextTask()
+func _rebuild() -> void:
+	for node in _spawned:
+		if is_instance_valid(node):
+			node.queue_free()
+	_spawned.clear()
+	_task_index = -1
+	_tasks_done = 0
+	
+	var nld = _cfg.get("number_line", {})
+	var mn = nld.get("min_value", -4.0)
+	var mx = nld.get("max_value", 4.0)
+	
+	# --- Bar ---
+	var bar = ColorRect.new()
+	bar.color = COL_BAR
+	bar.size = Vector2(_line_x1 - _line_x0, 0.12)
+	bar.position = Vector2(_line_x0, -0.06)
+	add_child(bar)
+	_spawned.append(bar)
+	
+	# --- Ticks + number labels -4..4 ---
+	for n in range(-4, 5):
+		var x = _value_to_x(n, mn, mx)
+		var tick = ColorRect.new()
+		tick.color = COL_TICK
+		tick.size = Vector2(0.08, 0.5)
+		tick.position = Vector2(x - 0.04, 0.2)
+		add_child(tick)
+		_spawned.append(tick)
+		
+		var lbl = Label.new()
+		lbl.text = str(n)
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.add_theme_font_size_override("font_size", 24)
+		lbl.position = Vector2(x, -0.55)
+		lbl.modulate = Color(0.92, 0.95, 1.0)
+		add_child(lbl)
+		_spawned.append(lbl)
+	
+	# --- Marker (student moves this) ---
+	_marker = Node2D.new()
+	_marker.position = Vector2(_value_to_x(0.0, mn, mx), 0.7)
+	add_child(_marker)
+	_spawned.append(_marker)
+	
+	var cone = Polygon2D.new()
+	cone.polygon = PackedVector2Array([Vector2(-0.28, 0), Vector2(0, -0.7), Vector2(0.28, 0)])
+	cone.color = COL_MARKER
+	cone.material = ShaderMaterial.new()
+	cone.material.shader = Shader.new()
+	cone.material.shader.code = """
+		shader_type canvas_item;
+		void fragment() {
+			COLOR = vec4(1.0, 0.45, 0.45, 1.0);
+			COLOR.rgb *= 1.6;
+		}
+	"""
+	_marker.add_child(cone)
+	
+	_marker_label = Label.new()
+	_marker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_marker_label.add_theme_font_size_override("font_size", 24)
+	_marker_label.position = Vector2(0, 0.85)
+	_marker_label.modulate = COL_MARKER
+	_marker_label.outline_size = 10
+	_marker.add_child(_marker_label)
+	_marker_value = 0.0
+	_update_marker_label()
+	
+	# --- Quiz orbs from data ---
+	var orbs = _cfg.get("quiz_orbs", [])
+	var orb_scene = ResourceLoader.load(OrbScene)
+	if orbs is Array:
+		for od in orbs:
+			if not (od is Dictionary):
+				push_error("NumberLineActivity: invalid quiz orb skipped.")
+				continue
+			var orb_cfg = od
+			if not orb_cfg.has("value") or not (orb_cfg["value"] is float or orb_cfg["value"] is int):
+				push_error("NumberLineActivity: orb '%s' has no numeric value; skipped." % [orb_cfg.get("id", "?")])
+				continue
+			var orb = orb_scene.instantiate()
+			orb.value = orb_cfg.get("value", 0.0)
+			orb.statement = orb_cfg.get("statement", "")
+			orb.is_true = orb_cfg.get("is_true", false)
+			orb.explain = orb_cfg.get("explain", "")
+			orb.value_to_x = Callable(_value_to_x).bind(mn, mx)
+			add_child(orb)
+			orb.answered.connect(_on_orb_answered)
+			_spawned.append(orb)
+	
+	_next_task()
 
-func _ValueToX(value: float, mn: float = -4.0, mx: float = 4.0) -> float:
-    var t = (value - mn) / (mx - mn)
-    return Lerp(_line_x0, _line_x1, t)
+func _value_to_x(value: float, mn: float = -4.0, mx: float = 4.0) -> float:
+	var t = (value - mn) / (mx - mn)
+	return lerp(_line_x0, _line_x1, t)
 
-func _UpdateMarkerLabel():
-    _marker_label.Text = _marker_value.ToString("0.00")
+func _update_marker_label() -> void:
+	_marker_label.text = "%.2f" % _marker_value
 
 # ------------------------------------------------------------ task flow
 
-func _NextTask():
-    _task_index += 1
-    if _task_index >= _marker_tasks.Size():
-        _status.Text = "Number line mastered! Open the lesson for the quiz."
-        EmitSignal("ActivityCompleted")
-        return
-    
-    var task = _marker_tasks[_task_index]
-    _status.Text = task.Get("prompt", "").ToString()
-    EmitSignal("TaskChanged", task.Get("prompt", "").ToString())
-    _UpdateMarkerLabel()
+func _next_task() -> void:
+	_task_index += 1
+	if _task_index >= _marker_tasks.size():
+		_status.text = "Number line mastered! Open the lesson for the quiz."
+		emit_signal("activity_completed")
+		return
+	
+	var task = _marker_tasks[_task_index]
+	_status.text = task.get("prompt", "")
+	emit_signal("task_changed", task.get("prompt", ""))
+	_update_marker_label()
 
-func MarkerLeft():
-    _MoveMarker(-MarkerStep)
+func marker_left() -> void:
+	_move_marker(-marker_step)
 
-func MarkerRight():
-    _MoveMarker(MarkerStep)
+func marker_right() -> void:
+	_move_marker(marker_step)
 
-func _MoveMarker(delta_value: float):
-    var nld = _cfg.Get("number_line", {}).AsGodotDictionary()
-    var mn = nld.Get("min_value", -4.0).AsSingle()
-    var mx = nld.Get("max_value", 4.0).AsSingle()
-    _marker_value = Clamp(_marker_value + delta_value, mn, mx)
-    _marker.Position = Vector3(_ValueToX(_marker_value, mn, mx), _marker.Position.Y, _marker.Position.Z)
-    _UpdateMarkerLabel()
+func _move_marker(delta_value: float) -> void:
+	var nld = _cfg.get("number_line", {})
+	var mn = nld.get("min_value", -4.0)
+	var mx = nld.get("max_value", 4.0)
+	_marker_value = clamp(_marker_value + delta_value, mn, mx)
+	_marker.position = Vector2(_value_to_x(_marker_value, mn, mx), _marker.position.y)
+	_update_marker_label()
 
-func SubmitMarker():
-    if _task_index < 0 or _task_index >= _marker_tasks.Size():
-        return
-    
-    var task = _marker_tasks[_task_index]
-    var target = task.Get("target_value", 0.0).AsSingle()
-    var tol = task.Get("tolerance", 0.2).AsSingle()
-    var ok = Abs(_marker_value - target) <= tol
-    var kind = task.Get("kind", "rational").ToString()
-    
-    # Leave a persistent dot at the attempted position
-    _SpawnResultDot(_marker_value, ok)
-    
-    var msg = ok ? task.Get("explain_correct", "").ToString() : task.Get("explain_wrong", "").ToString()
-    if not msg.IsEmpty():
-        _status.Text = (ok ? "Correct! " : "Not quite. ") + msg
-        EmitSignal("TaskChanged", _status.Text)
-    
-    if ok:
-        _tasks_done += 1
-        _SpawnConfettiAt(target, kind)
-        var timer = GetTree().CreateTimer(2.2)
-        Await(timer, "timeout")
-        if IsInstanceValid(this):
-            _NextTask()
+func submit_marker() -> void:
+	if _task_index < 0 or _task_index >= _marker_tasks.size():
+		return
+	
+	var task = _marker_tasks[_task_index]
+	var target = task.get("target_value", 0.0)
+	var tol = task.get("tolerance", 0.2)
+	var ok = abs(_marker_value - target) <= tol
+	var kind = task.get("kind", "rational")
+	
+	# Leave a persistent dot at the attempted position
+	_spawn_result_dot(_marker_value, ok)
+	
+	var msg = task.get("explain_correct", "") if ok else task.get("explain_wrong", "")
+	if not msg.is_empty():
+		_status.text = ("Correct! " if ok else "Not quite. ") + msg
+		emit_signal("task_changed", _status.text)
+	
+	if ok:
+		_tasks_done += 1
+		_spawn_confetti_at(target, kind)
+		var timer = get_tree().create_timer(2.2)
+		await timer.timeout
+		if is_instance_valid(self):
+			_next_task()
 
-func _SpawnResultDot(value: float, ok: bool):
-    var nld = _cfg.Get("number_line", {}).AsGodotDictionary()
-    var mn = nld.Get("min_value", -4.0).AsSingle()
-    var mx = nld.Get("max_value", 4.0).AsSingle()
-    
-    var dot = MeshInstance3D.New()
-    var mesh = SphereMesh.New()
-    mesh.Radius = 0.16
-    mesh.Height = 0.32
-    dot.Mesh = mesh
-    dot.Position = Vector3(_ValueToX(value, mn, mx), 0.12, 0.55)
-    var m = StandardMaterial3D.New()
-    m.AlbedoColor = ok ? ColOrbOk : ColOrbBad
-    dot.MaterialOverride = m
-    AddChild(dot)
-    _spawned.Append(dot)
+func _spawn_result_dot(value: float, ok: bool) -> void:
+	var nld = _cfg.get("number_line", {})
+	var mn = nld.get("min_value", -4.0)
+	var mx = nld.get("max_value", 4.0)
+	var dot = Polygon2D.new()
+	dot.polygon = _create_circle_polygon(0.16)
+	dot.position = Vector2(_value_to_x(value, mn, mx), 0.12)
+	var col = COL_ORB_OK if ok else COL_ORB_BAD
+	dot.color = col
+	add_child(dot)
+	_spawned.append(dot)
 
-func _SpawnConfettiAt(value: float, kind: String):
-    var col = kind == "rational" ? ColRational : ColIrrational
-    var ring = MeshInstance3D.New()
-    var mesh = TorusMesh.New()
-    mesh.InnerRadius = 0.3
-    mesh.OuterRadius = 0.45
-    ring.Mesh = mesh
-    ring.Position = Vector3(_ValueToX(value), 0.9, 0)
-    ring.Scale = Vector3.One * 0.2
-    var m = StandardMaterial3D.New()
-    m.AlbedoColor = col
-    m.EmissionEnabled = true
-    m.Emission = col
-    m.EmissionEnergyMultiplier = 1.5
-    ring.MaterialOverride = m
-    AddChild(ring)
-    _spawned.Append(ring)
-    var tw = ring.CreateTween()
-    tw.TweenProperty(ring, "scale", Vector3.One, 0.5).SetTrans(Tween.TRANS_BACK).SetEase(Tween.EASE_OUT)
+func _spawn_confetti_at(value: float, kind: String) -> void:
+	var col = COL_RATIONAL if kind == "rational" else COL_IRRATIONAL
+	var ring = Polygon2D.new()
+	ring.polygon = _create_circle_polygon(0.45)
+	ring.position = Vector2(_value_to_x(value), 0.9)
+	ring.scale = Vector2(0.2, 0.2)
+	ring.color = col
+	var mat = CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	ring.material = mat
+	add_child(ring)
+	_spawned.append(ring)
+	var tw = ring.create_tween()
+	tw.tween_property(ring, "scale", Vector2(1, 1), 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-func _OnOrbAnswered(orb):
-    # Orb answers count as progress pings; the quiz itself lives in the lesson.
-    pass
+func _create_circle_polygon(radius: float, segments: int = 16) -> PackedVector2Array:
+	var points = PackedVector2Array()
+	for i in range(segments):
+		var angle = (2.0 * PI * i) / segments
+		points.append(Vector2(cos(angle), sin(angle)) * radius)
+	return points
+
+func _on_orb_answered(orb) -> void:
+	# Orb answers count as progress pings; the quiz itself lives in the lesson.
+	pass
 
 ## True when every marker task has been completed (drives station mastery UI)
-func IsCompleted() -> bool:
-    return _tasks_done >= _marker_tasks.Size() and _marker_tasks.Size() > 0
+func is_completed() -> bool:
+	return _tasks_done >= _marker_tasks.size() and _marker_tasks.size() > 0
 
 ## Cheap celebratory pulse on the whole activity when the lesson quiz passes
-func Celebrate():
-    _SpawnConfettiAt(0.0, "irrational")
+func celebrate() -> void:
+	_spawn_confetti_at(0.0, "irrational")

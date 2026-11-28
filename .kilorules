@@ -1,98 +1,58 @@
-# Angelix 2.0 - Kilo Rules for C# Godot 4.7.2 Development
+# Angelix 2.0 - Kilo Rules (Godot 4.7.2 .NET, MCP-driven)
 
-## Core Rules
+## The ONE verification path (never use standalone godot.exe for UI testing)
+Headless/standalone `godot.exe` bypasses the editor's EngineDebugger, so `MCPGameBridge`
+never attaches and port 6550 stays closed. UI MUST be driven through the Godot MCP
+WebSocket server that the EDITOR plugin exposes.
 
-### Language & Framework
-- **Godot 4.7.2 (.NET / C#) ONLY** - Never use GDScript or Godot 3 APIs
-- Target Framework: .NET 8.0
-- Godot.NET.Sdk/4.7.2
+- Editor:  C:\Godot\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64.exe
+- Console: C:\Godot\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe
+- Python:  C:\Users\Abeel Computer\AppData\Local\Programs\Python\Python314\python.exe
+- MCP client: tools\godot_mcp_client.py  (ws://127.0.0.1:6550)
 
-### Code Structure
-- Every Godot script MUST use `public partial class` and `[GlobalClass]` where appropriate
-- Use `public partial class ClassName : NodeName` for Godot nodes
-- Use `[Export]` for inspector-visible properties
-- Use `[Signal]` for signals
-- Use `Nameof` for node paths instead of hardcoded strings
+## Mandatory verification loop after EVERY small change
+1. Ensure the Godot editor is running with the project open (plugin binds 127.0.0.1:6550):
+   cmd /c start "" "...\Godot_v4.7.2-stable_mono_win64.exe" --editor --path "<repo>"
+   then confirm:  cmd /c "netstat -ano | findstr :6550"   (must show LISTENING)
+2. Static checks:
+   "& <python>" tools\godot_mcp_client.py handshake        # expect status success, project Angelix
+   "<console.exe>" --headless --check-only --path .        # 0 parse / UTF-8 errors
+3. Launch through MCP so the bridge attaches:
+   "& <python>" tools\godot_mcp_client.py run_project      # expect bridge_ready:true
+4. Inspect + drive + LOOK (vision) at each screen:
+   "& <python>" tools\godot_mcp_client.py runtime "{\"select\":\"visible\",\"max_nodes\":80}"
+   "& <python>" tools\godot_mcp_client.py exec "@tools\_exec_<step>.gd.txt"   # emit Button.pressed
+   "& <python>" tools\godot_mcp_client.py screenshot screenshots/<name>.png 900
+   Then CALL the read tool on the PNG and confirm the expected widgets are actually
+   rendered (not clipped). A RuntimeError "Server closed connection" on first connect
+   is a stale-VS-Code-client race: retry once.
+5. When done:  "& <python>" tools\godot_mcp_client.py stop
+6. Commit + push every verified milestone:
+   git add -A && git commit -m "..." && git push origin main
 
-### Architecture
-- Scene composition over inheritance
-- Autoloads for global systems (GameSession, VoiceManager, GlossaryManager)
-- Signals for communication between scenes
-- Resources for data-driven content
+## exec_run contract (for clicking non-text Buttons and reading/mutating state)
+- Command "exec_run" params key is "source" (NOT "code").
+- The source is wrapped as the BODY of _mcp_run(tree, ...). `tree` is ALREADY a
+  binding — do NOT declare `var tree`. Use Engine.get_main_loop() if needed.
+- It is synchronous only (no await). Return a value to see it in result.result.
+- Card buttons in the menu have EMPTY .text; their title lives in a child Label.
+  To click a card, find a Button that has a descendant Label whose text matches.
+- Input sequences (execute_input_sequence) support action/key/joy_button/axis/look,
+  NOT raw mouse clicks. Use exec_run Button.pressed.emit() for UI navigation.
 
-### C# Conventions
-- PascalCase for classes, methods, properties, events
-- camelCase for fields, parameters, local variables
-- UPPER_CASE for constants
-- `_` prefix for private fields
-- `Async` suffix for async methods
-- `Async` suffix for Task-returning methods
+## Forbidden
+- Running standalone godot.exe / --headless to "test" UI (no EngineDebugger => no bridge).
+- Asking the user to click/test manually.
+- Declaring a UI screen "done" without a captured PNG you visually inspected.
+- Committing screenshots of a screen you did not actually look at.
 
-### Godot 4.7.2 Specific
-- Use `Godot.Collections.Array<T>` and `Godot.Collections.Dictionary<TKey, TValue>`
-- Use `Callable` for callbacks
-- Use `await ToSignal(...)` for async waiting
-- Use `ResourceLoader.LoadAsync<ResourceType>()` for async loading
-- Use `FileAccess` instead of `File` (Godot 4)
-- Use `DirAccess` instead of `Directory` (Godot 4)
-- Use `Time.GetUnixTimeFromSystem()` instead of `OS.GetUnixTime()`
+## Layout gotcha (root cause already fixed once)
+MarginContainer/Control sizing: setting only `anchors_preset` does NOT resize a node.
+Always use `set_anchors_and_offsets_preset(PRESET_FULL_RECT)` so ScrollContainer is not
+squeezed to height 0 (that clipped PLAY + Angel portrait on the Home screen).
 
-## Mandatory Verification Loop
-
-### BEFORE CLAIMING ANY TASK COMPLETE:
-
-1. **Build Verification**
-   ```bash
-   dotnet build Angelix.csproj
-   ```
-   Must exit with code 0 (0 errors, 0 warnings preferred)
-
-2. **Runtime Test via godot-mcp**
-   - Launch scene via godot-mcp
-   - Run for minimum 10 seconds
-   - Verify scene loads without errors
-
-3. **Visual Verification**
-   - Capture screenshot via godot-mcp
-   - Visually verify layout/UI/gameplay matches requirements
-
-4. **Runtime Log Inspection**
-   - Inspect console logs for ZERO errors
-   - No SCRIPT ERROR lines
-   - Only acceptable warnings: TTS unavailable (headless), GPU driver fallbacks
-
-### NEVER claim a task is complete after only editing code.
-The verification loop MUST be executed and passed before marking any task complete.
-
-## Forbidden Patterns
-- ❌ No GDScript syntax in C# files
-- ❌ No Godot 3 APIs (e.g., `get_node()`, `yield()`, `OS.*`, `File.*`, `Directory.*`)
-- ❌ No `async void` (except event handlers)
-- ❌ No `async void` in non-event handlers
-- ❌ No hardcoded node paths (`GetNode("Path/To/Node")`) - use `%NodeName` or dependency injection
-- ❌ No `GD.Print()` for production logging - use structured logging
-- ❌ No `async void` in constructors
-- ❌ No blocking `.Result` or `.Wait()` on Tasks
-- ❌ No `ConfigureAwait(false)` in Godot main thread code
-
-## Required Patterns
-- ✅ `public partial class MyNode : Node2D`
-- ✅ `[GlobalClass]` for reusable components
-- ✅ `[Export] public int MyProperty { get; set; }`
-- ✅ `[Signal] public delegate void MySignalEventHandler();`
-- ✅ `await ToSignal(timer, Timer.SignalName.Timeout)`
-- ✅ `await ResourceLoader.LoadAsync<PackedScene>("res://path.tscn")`
-- ✅ `GetNode<NodeType>("%NodeName")` for unique names
-- ✅ `CallDeferred(nameof(MethodName))` for deferred calls
-- ✅ `GD.Print($"[MySystem] {message}")` for debug logging
-
-## Testing Requirements
-- Unit tests for pure logic (no Godot dependencies)
-- Integration tests via godot-mcp scene loading
-- Screenshot comparison for UI regression
-- Performance profiling for mobile targets
-
-## Documentation
-- XML documentation for all public APIs
-- README.md with build/run instructions
-- CHANGELOG.md for version tracking
+## Project facts
+- GDScript project on Godot 4.7.2; main scene res://scenes/ui_menu.tscn
+- First lesson: math.u01.rational-numbers (2x5-min micro-cycles) -> island_rational_numbers.tscn
+- Autoloads: GameSession, VoiceManager, GlossaryManager, MCPGameBridge
+- Remote: https://github.com/tonystarkme365/angelix-v-1 (branch main)

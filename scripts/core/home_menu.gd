@@ -4,7 +4,7 @@ class_name HomeMenu extends Control
 ## 2D UI with responsive design, decorative background, smooth transitions
 
 const RATIONAL_NUMBERS_TOPIC = "math.u01.rational-numbers"
-const RATIONAL_NUMBERS_SCENE = "res://scenes/lesson_presentation.tscn"
+const RATIONAL_NUMBERS_SCENE = "res://scenes/islands/island_rational_numbers.tscn"
 const PRESENTATION_SCENE = "res://scenes/lesson_presentation.tscn"
 
 const UNITS = [
@@ -131,7 +131,7 @@ func _build_ui():
 	add_child(deco)
 	
 	var margin = MarginContainer.new()
-	margin.anchors_preset = Control.LayoutPreset.PRESET_FULL_RECT
+	margin.set_anchors_and_offsets_preset(Control.LayoutPreset.PRESET_FULL_RECT)
 	var theme = Theme.new()
 	theme.set_constant("margin_left", "MarginContainer", 18)
 	theme.set_constant("margin_top", "MarginContainer", 14)
@@ -142,6 +142,7 @@ func _build_ui():
 	
 	var layout = VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 10)
+	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	margin.add_child(layout)
 	

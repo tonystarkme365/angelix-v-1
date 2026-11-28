@@ -11,16 +11,16 @@ var _menu_root: Control = null
 var _grid: GridContainer = null
 var _page_hint: Label = null
 var _page_title: Label = null
-var _back_btn: Button = nil
-var _resume_btn: Button = nil
-var _play_btn: Button = nil
+var _back_btn: Button = null
+var _resume_btn: Button = null
+var _play_btn: Button = null
 var _home_body: VBoxContainer = null
 var _grid: GridContainer = null
 var _scroll: ScrollContainer = null
 var _scroll_content: VBoxContainer = null
 var _home_body: VBoxContainer = null
-var _hero: PanelContainer = nil
-var _play_btn: Button = nil
+var _hero: PanelContainer = null
+var _play_btn: Button = null
 
 func _init() -> void:
 	_errors = []

@@ -1,0 +1,319 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/lesson_island.gd" id="1_island"]
+[ext_resource type="Script" path="res://scripts/angel/angel_companion.gd" id="2_angel"]
+[ext_resource type="Script" path="res://scripts/world/number_line_activity.gd" id="3_activity"]
+[ext_resource type="Script" path="res://scripts/core/voice_manager.gd" id="4_voice"]
+[ext_resource type="Script" path="res://scripts/glossary/glossary_manager.gd" id="5_glossary"]
+[ext_resource type="Resource" path="res://scenes/islands/resources/station_collision.tres" id="6_shape"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.09, 0.11, 0.19, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 16
+content_margin_right = 16
+content_margin_top = 12
+content_margin_bottom = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel_light"]
+bg_color = Color(0.13, 0.16, 0.27, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 12
+content_margin_right = 12
+content_margin_top = 8
+content_margin_bottom = 8
+
+[node name="IslandRationalNumbers" type="Node2D"]
+layout_mode = 3
+anchors_preset = 15
+script = ExtResource("1_island")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+enabled = true
+current = true
+limit_bottom = 0.0
+limit_left = 0.0
+limit_right = 4000.0
+limit_top = 0.0
+offset = Vector2(640, 360)
+
+[node name="Background" type="ParallaxBackground" parent="."]
+layout_mode = 3
+anchors_preset = 15
+
+[node name="SkyLayer" type="ParallaxLayer" parent="Background"]
+motion_scale = Vector2(0.0, 0.0)
+motion_offset = Vector2(0.0, 0.0)
+scale = Vector2(2.0, 2.0)
+
+[node name="SkyColor" type="ColorRect" parent="Background/SkyLayer"]
+color = Color(1.0, 0.85, 0.65, 1.0)
+
+[node name="DistantDunesLayer" type="ParallaxLayer" parent="Background"]
+motion_scale = Vector2(0.2, 0.2)
+
+[node name="DistantDune1" type="Polygon2D" parent="Background/DistantDunesLayer"]
+polygon = PackedVector2Array(0, 360, 120, 240, 240, 360)
+color = Color(0.95, 0.85, 0.55, 0.6)
+position = Vector2(-200, 0)
+
+[node name="DistantDune2" type="Polygon2D" parent="Background/DistantDunesLayer"]
+polygon = PackedVector2Array(200, 360, 320, 240, 440, 360)
+color = Color(0.95, 0.85, 0.55, 0.6)
+position = Vector2(400, 0)
+
+[node name="DistantDune3" type="Polygon2D" parent="Background/DistantDunesLayer"]
+polygon = PackedVector2Array(600, 360, 720, 240, 840, 360)
+color = Color(0.95, 0.85, 0.55, 0.6)
+position = Vector2(1000, 0)
+
+[node name="MidDunesLayer" type="ParallaxLayer" parent="Background"]
+motion_scale = Vector2(0.5, 0.5)
+
+[node name="MidDune1" type="Polygon2D" parent="Background/MidDunesLayer"]
+polygon = PackedVector2Array(0, 360, 160, 180, 320, 360)
+color = Color(0.9, 0.75, 0.45, 0.8)
+position = Vector2(-400, 0)
+
+[node name="MidDune2" type="Polygon2D" parent="Background/MidDunesLayer"]
+polygon = PackedVector2Array(300, 360, 460, 180, 620, 360)
+color = Color(0.9, 0.75, 0.45, 0.8)
+position = Vector2(400, 0)
+
+[node name="MidDune3" type="Polygon2D" parent="Background/MidDunesLayer"]
+polygon = PackedVector2Array(700, 360, 860, 180, 1020, 360)
+color = Color(0.9, 0.75, 0.45, 0.8)
+position = Vector2(1200, 0)
+
+[node name="MidDune4" type="Polygon2D" parent="Background/MidDunesLayer"]
+polygon = PackedVector2Array(1100, 360, 1260, 180, 1420, 360)
+color = Color(0.9, 0.75, 0.45, 0.8)
+position = Vector2(1800, 0)
+
+[node name="ForegroundDunesLayer" type="ParallaxLayer" parent="Background"]
+motion_scale = Vector2(0.9, 0.9)
+
+[node name="ForeDune1" type="Polygon2D" parent="Background/ForegroundDunesLayer"]
+polygon = PackedVector2Array(0, 360, 200, 100, 400, 360)
+color = Color(0.85, 0.65, 0.35, 1.0)
+position = Vector2(-600, 0)
+
+[node name="ForeDune2" type="Polygon2D" parent="Background/ForegroundDunesLayer"]
+polygon = PackedVector2Array(200, 360, 400, 100, 600, 360)
+color = Color(0.85, 0.65, 0.35, 1.0)
+position = Vector2(400, 0)
+
+[node name="ForeDune3" type="Polygon2D" parent="Background/ForegroundDunesLayer"]
+polygon = PackedVector2Array(600, 360, 800, 100, 1000, 360)
+color = Color(0.85, 0.65, 0.35, 1.0)
+position = Vector2(1000, 0)
+
+[node name="ForeDune4" type="Polygon2D" parent="Background/ForegroundDunesLayer"]
+polygon = PackedVector2Array(1000, 360, 1200, 100, 1400, 360)
+color = Color(0.85, 0.65, 0.35, 1.0)
+position = Vector2(1600, 0)
+
+[node name="Ground" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 1
+
+[node name="GroundCollision" type="CollisionPolygon2D" parent="Ground"]
+polygon = PackedVector2Array(0, 360, 4000, 360, 4000, 720, 0, 720)
+
+[node name="IslandEntrance" type="Marker2D" parent="."]
+position = Vector2(200, 300)
+
+[node name="LessonStation" type="Area2D" parent="."]
+monitoring = true
+monitorable = false
+
+[node name="StationCollision" type="CollisionShape2D" parent="LessonStation"]
+shape = ExtResource("6_shape")
+
+[node name="StationSprite" type="AnimatedSprite2D" parent="LessonStation"]
+animation = "idle"
+frame = 0
+
+[node name="StationLabel" type="Label" parent="LessonStation"]
+text = "Rational Numbers"
+horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+custom_minimum_size = Vector2(200, 40)
+position = Vector2(-100, -60)
+add_theme_font_size_override("font_size", 18)
+add_theme_color_override("font_color", Color(0.15, 0.15, 0.25))
+
+[node name="NumberLineActivity" type="Node2D" parent="."]
+position = Vector2(600, 200)
+
+[node name="Angel" type="CharacterBody2D" parent="."]
+script = ExtResource("2_angel")
+position = Vector2(400, 200)
+
+[node name="AngelVisual" type="AnimatedSprite2D" parent="Angel"]
+animation = "idle"
+frame = 0
+
+[node name="AngelCameraAnchor" type="Marker2D" parent="Angel"]
+position = Vector2(0, -100)
+
+[node name="SpeechBubble" type="Control" parent="Angel"]
+script = ExtResource("3_speech")
+position = Vector2(0, -180)
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="HBoxContainer" parent="UI"]
+anchors_preset = 15
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="UI/TopBar"]
+text = "Rational Numbers — Desert of Fractions"
+horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.95, 0.96, 1, 1)
+
+[node name="CloseButton" type="Button" parent="UI/TopBar"]
+text = "Exit"
+custom_minimum_size = Vector2(96, 44)
+theme_override_font_sizes/font_size = 16
+
+[node name="BottomControls" type="HBoxContainer" parent="UI"]
+anchors_preset = 10
+anchor_bottom = 1.0
+anchor_right = 1.0
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="BackButton" type="Button" parent="UI/BottomControls"]
+text = "Back"
+custom_minimum_size = Vector2(96, 44)
+theme_override_font_sizes/font_size = 16
+
+[node name="HintButton" type="Button" parent="UI/BottomControls"]
+text = "Hint"
+custom_minimum_size = Vector2(96, 44)
+theme_override_font_sizes/font_size = 16
+
+[node name="PlayButton" type="Button" parent="UI/BottomControls"]
+text = "Pause"
+custom_minimum_size = Vector2(96, 44)
+theme_override_font_sizes/font_size = 16
+
+[node name="ProgressLabel" type="Label" parent="UI/BottomControls"]
+text = "Slide 1 / 7"
+horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.62, 0.67, 0.82)
+
+[node name="LessonPanel" type="PanelContainer" parent="UI"]
+anchors_preset = 9
+anchor_left = 0.0
+anchor_top = 0.15
+anchor_right = 1.0
+anchor_bottom = 0.85
+offset_left = 20.0
+offset_top = 80.0
+offset_right = -20.0
+offset_bottom = -120.0
+
+[node name="LessonContent" type="VBoxContainer" parent="UI/LessonPanel"]
+theme_override_constants/separation = 12
+
+[node name="NarrationLabel" type="RichTextLabel" parent="UI/LessonPanel/LessonContent"]
+bbcode_enabled = true
+fit_content = true
+size_flags_vertical = 3
+add_theme_font_size_override("normal_font_size", 16)
+add_theme_color_override("default_color", Color(0.93, 0.95, 1.0))
+
+[node name="ChatRow" type="HBoxContainer" parent="UI/LessonPanel/LessonContent"]
+theme_override_constants/separation = 8
+
+[node name="AnswerEdit" type="LineEdit" parent="UI/LessonPanel/LessonContent/ChatRow"]
+placeholder_text = "Type your answer..."
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 40)
+
+[node name="SendButton" type="Button" parent="UI/LessonPanel/LessonContent/ChatRow"]
+text = "Send"
+custom_minimum_size = Vector2(96, 40)
+
+[node name="ListenButton" type="Button" parent="UI/LessonPanel/LessonContent/ChatRow"]
+text = "Listen"
+custom_minimum_size = Vector2(96, 40)
+
+[node name="QuizPanel" type="VBoxContainer" parent="UI"]
+visible = false
+anchors_preset = 9
+anchor_left = 0.0
+anchor_top = 0.15
+anchor_right = 1.0
+anchor_bottom = 0.85
+offset_left = 20.0
+offset_top = 80.0
+offset_right = -20.0
+offset_bottom = -120.0
+
+[node name="QuestionLabel" type="Label" parent="UI/QuizPanel"]
+autowrap_mode = 3
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.95, 0.96, 1.0)
+
+[node name="ChoicesBox" type="VBoxContainer" parent="UI/QuizPanel"]
+theme_override_constants/separation = 10
+
+[node name="QuizFeedback" type="Label" parent="UI/QuizPanel"]
+autowrap_mode = 3
+size_flags_horizontal = 3
+theme_override_font_size_override("font_size", 14)
+theme_override_colors/font_color = Color(0.3, 0.85, 0.6)
+visible = false
+
+[node name="ScorePanel" type="PanelContainer" parent="UI"]
+visible = false
+anchors_preset = 9
+anchor_left = 0.0
+anchor_top = 0.15
+anchor_right = 1.0
+anchor_bottom = 0.85
+offset_left = 20.0
+offset_top = 80.0
+offset_right = -20.0
+offset_bottom = -120.0
+
+[node name="ScoreContent" type="VBoxContainer" parent="UI/ScorePanel"]
+alignment = BoxContainer.ALIGNMENT_CENTER
+theme_override_constants/separation = 16
+
+[node name="ScoreValue" type="Label" parent="UI/ScorePanel/ScoreContent"]
+text = "0 / 100"
+horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(0.98, 0.72, 0.25)
+
+[node name="ScoreDetail" type="Label" parent="UI/ScorePanel/ScoreContent"]
+text = ""
+horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.62, 0.67, 0.82)
+
+[node name="ScoreNext" type="Label" parent="UI/ScorePanel/ScoreContent"]
+text = ""
+horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.55, 0.75, 1.0)
+
+[node name="DoneButton" type="Button" parent="UI/ScorePanel/ScoreContent"]
+text = "Done"
+custom_minimum_size = Vector2(160, 50)
+theme_override_font_sizes/font_size = 18

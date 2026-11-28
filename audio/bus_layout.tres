@@ -1,0 +1,40 @@
+[gd_resource type="AudioBusLayout" load_steps=2 format=3]
+
+[sub_resource type="AudioBusLayout" id="AudioBusLayout"]
+
+[resource]
+name = "Master"
+buses = [
+{
+name = "Master",
+volume_db = 0.0,
+solo = false,
+mute = false,
+bypass_effects = false,
+effects = []
+},
+{
+name = "Music",
+volume_db = 0.0,
+solo = false,
+mute = false,
+bypass_effects = false,
+effects = []
+},
+{
+name = "SFX",
+volume_db = 0.0,
+solo = false,
+mute = false,
+bypass_effects = false,
+effects = []
+},
+{
+name = "Voice",
+volume_db = 0.0,
+solo = false,
+mute = false,
+bypass_effects = false,
+effects = []
+}
+]

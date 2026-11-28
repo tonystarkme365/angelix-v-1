@@ -1,0 +1,12 @@
+var root_node = tree.current_scene
+var stack = [root_node]
+var clicked = 0
+while not stack.is_empty():
+    var n = stack.pop_back()
+    if n is Button and str(n.text) == "PLAY":
+        n.emit_signal("pressed")
+        clicked += 1
+        break
+    for c in n.get_children():
+        stack.push_back(c)
+return clicked

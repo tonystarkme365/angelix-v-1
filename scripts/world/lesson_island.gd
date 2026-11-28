@@ -1,256 +1,144 @@
-class_name LessonIsland extends Node2D
+extends Node2D
+class_name LessonIsland
 
-## Procedural lesson island with instant teleport camera and living Angel
+## Lesson Island base class - procedural island for a specific topic
+## Each lesson gets its own island scene with unique theme (Desert of Fractions, Crystal Caves, etc.)
 
-@tool
+@export var topic_id: String = "math.u01.rational-numbers"
+@export var island_theme: String = "Desert of Fractions"
 
-@export var lesson_id: String = ""
-@export var island_theme: String = "rational_numbers"
+@onready var _camera: Camera2D = $Camera2D
+@onready var _angel: CharacterBody2D = $Angel
+@onready var _number_line: Node2D = $NumberLineActivity
+@onready var _station: Area2D = $LessonStation
+@onready var _ui: CanvasLayer = $UI
+@onready var _lesson_panel: PanelContainer = $UI/LessonPanel
+@onready var _narration: RichTextLabel = $UI/LessonPanel/LessonContent/NarrationLabel
+@onready var _chat_row: HBoxContainer = $UI/LessonPanel/LessonContent/ChatRow
+@onready var _answer_edit: LineEdit = $UI/LessonPanel/LessonContent/ChatRow/AnswerEdit
+@onready var _send_button: Button = $UI/LessonPanel/LessonContent/ChatRow/SendButton
+@onready var _listen_button: Button = $UI/LessonPanel/LessonContent/ChatRow/ListenButton
+@onready var _quiz_panel: VBoxContainer = $UI/QuizPanel
+@onready var _question_label: Label = $UI/QuizPanel/QuestionLabel
+@onready var _choices_box: VBoxContainer = $UI/QuizPanel/ChoicesBox
+@onready var _quiz_feedback: Label = $UI/QuizPanel/QuizFeedback
+@onready var _score_panel: PanelContainer = $UI/ScorePanel
+@onready var _score_value: Label = $UI/ScorePanel/ScoreContent/ScoreValue
+@onready var _score_detail: Label = $UI/ScorePanel/ScoreContent/ScoreDetail
+@onready var _score_next: Label = $UI/ScorePanel/ScoreContent/ScoreNext
+@onready var _done_button: Button = $UI/ScorePanel/ScoreContent/DoneButton
+@onready var _back_button: Button = $UI/BackButton
+@onready var _hint_button: Button = $UI/HintButton
+@onready var _play_button: Button = $UI/PlayButton
+@onready var _progress_label: Label = $UI/ProgressLabel
+@onready var _title_label: Label = $UI/TopBar/TitleLabel
+@onready var _close_button: Button = $UI/TopBar/CloseButton
 
-var angel: AngelCompanion
-var camera: Camera2D
-var island_root: Node2D
-var content_root: Node2D
-var ui_root: CanvasLayer
+signal lesson_finished
 
-var topic_data: Dictionary = {}
-var lesson_phase: int = 0  # 0=intro, 1=teaching, 2=practice, 3=quiz, 4=score
+var _presentation: LessonPresentation = null
+var _brain: AngelBrain = null
+var _ollama: OllamaClient = null
+var _voice: VoiceManager = null
+var _glossary: GlossaryIntegration = null
 
-## Island themes
-const THEMES = {
-    "rational_numbers": {
-        "name": "Desert of Rational Dunes",
-        "palette": [Color(0.95, 0.85, 0.65), Color(0.9, 0.75, 0.5), Color(0.8, 0.65, 0.4)],
-        "particles": "sand_dust",
-        "ambient_sound": "wind_desert"
-    },
-    "irrational_numbers": {
-        "name": "Crystal Caves of Irrational",
-        "palette": [Color(0.4, 0.6, 0.9), Color(0.3, 0.5, 0.8), Color(0.2, 0.4, 0.7)],
-        "particles": "crystal_sparkle",
-        "ambient_sound": "cave_echo"
-    },
-    "radicals": {
-        "name": "Radical Roots Garden",
-        "palette": [Color(0.4, 0.8, 0.5), Color(0.3, 0.7, 0.4), Color(0.2, 0.6, 0.3)],
-        "particles": "leaf_drift",
-        "ambient_sound": "forest_breeze"
-    },
-    "default": {
-        "name": "Knowledge Island",
-        "palette": [Color(0.6, 0.7, 0.9), Color(0.5, 0.6, 0.8), Color(0.4, 0.5, 0.7)],
-        "particles": "magic_sparkle",
-        "ambient_sound": "magic_hum"
-    }
-}
+func _ready() -> void:
+	# Set up camera to follow Angel
+	if _camera and is_instance_valid(_angel):
+		_camera.set_position(_angel.global_position + Vector2(0, -100))
+	
+	# Set up UI
+	_close_button.pressed.connect(_on_close_pressed)
+	_back_button.pressed.connect(_on_back_pressed)
+	_hint_button.pressed.connect(_on_hint_pressed)
+	_play_button.pressed.connect(_on_play_pressed)
+	_send_button.pressed.connect(_on_send_pressed)
+	_answer_edit.text_submitted.connect(func(_t: String) -> void: _on_send_pressed())
+	_done_button.pressed.connect(_on_close_pressed)
+	
+	# Load topic data
+	_load_topic()
+	
+	# Initialize presentation
+	_init_presentation()
+	
+	# Show lesson panel
+	_show_lesson_panel()
+	
+	# Start lesson
+	if is_instance_valid(_presentation):
+		_presentation.presentation_finished.connect(_on_presentation_finished)
+		_presentation.start_presentation(topic_id)
 
-func _ready():
-    _setup_nodes()
-    _apply_theme()
-    _load_topic_data()
-    _setup_camera()
-    _setup_ui()
+func _load_topic() -> void:
+	var data = GameSession.load_topic_data(topic_id)
+	if data and data is Dictionary:
+		print("Loaded topic: ", topic_id)
+	else:
+		push_error("Failed to load topic data for: ", topic_id)
 
-func _setup_nodes():
-    island_root = Node2D.new()
-    island_root.name = "IslandRoot"
-    add_child(island_root)
-    
-    content_root = Node2D.new()
-    content_root.name = "ContentRoot"
-    island_root.add_child(content_root)
-    
-    ui_root = CanvasLayer.new()
-    ui_root.name = "UIRoot"
-    ui_root.layer = 10
-    add_child(ui_root)
-    
-    camera = Camera2D.new()
-    camera.name = "IslandCamera"
-    camera.current = true
-    add_child(camera)
-    
-    # Angel spawn point
-    var angel_pos = Vector2(0, -50)
+func _init_presentation() -> void:
+	_presentation = LessonPresentation.new()
+	_presentation.name = "LessonPresentation"
+	add_child(_presentation)
+	
+	_brain = AngelBrain.new()
+	_brain.setup(GameSession.load_topic_data(topic_id))
+	
+	_ollama = OllamaClient.new()
+	add_child(_ollama)
+	_ollama.setup("llama3.2:1b", _build_system_prompt())
+	
+	# Initialize glossary integration
+	var glossary = GlossaryIntegration.new()
+	add_child(glossary)
 
-func _apply_theme():
-    var theme = THEMES.get(island_theme, THEMES["default"])
-    modulate = Color(1, 1, 1, 1)
-    
-    # Sky gradient background
-    var sky = ColorRect.new()
-    sky.name = "SkyGradient"
-    sky.size = Vector2(1920, 1080)
-    sky.modulate = theme.palette[0]
-    add_child(sky)
-    sky.move_to_back()
-    
-    # Ground
-    var ground = ColorRect.new()
-    ground.name = "Ground"
-    ground.size = Vector2(1920, 200)
-    ground.position = Vector2(0, 880)
-    ground.color = theme.palette[2]
-    add_child(ground)
+func _build_system_prompt() -> String:
+	var topic_data = GameSession.load_topic_data(topic_id)
+	var title = topic_data.get("title", "this topic").to_string()
+	var objectives = topic_data.get("learning_objectives", [])
+	var obj_text = ""
+	if objectives and objectives.size() > 0:
+		obj_text = " Learning goals: " + ", ".join(objectives) + "."
+	var verified = JSON.stringify(topic_data.get("verified_facts", []))
+	return (
+		"You are Angel, a patient and encouraging math tutor for Pakistani students. "
+		+ "Speak Urdu (Nastaliq) + English naturally. "
+		+ "Teach the topic '%s'.%s "
+		+ "Verified facts: %s "
+		+ "Rules: (1) Never invent facts. (2) If unsure, say so. (3) Keep answers short. (4) Encourage. (5) Use verified facts."
+	) % [title, obj_text, verified]
 
-func _load_topic_data():
-    if lesson_id != "":
-        var session = get_node_or_null("/root/GameSession")
-        if session:
-            topic_data = session.load_topic_data(lesson_id)
-            if topic_data:
-                print("LessonIsland: Loaded topic %s" % lesson_id)
+func _show_lesson_panel() -> void:
+	_lesson_panel.visible = true
+	_quiz_panel.visible = false
+	_score_panel.visible = false
 
-func _setup_camera():
-    camera.smoothing_enabled = true
-    camera.smoothing_speed = 8.0
-    camera.limit_smoothing = true
-    camera.offset = Vector2(0, 0)
+func _on_close_pressed() -> void:
+	emit_signal("lesson_finished")
+	get_tree().change_scene_to_file("res://scenes/ui_menu.tscn")
 
-func _setup_ui():
-    # Progress indicator
-    var progress_bar = ProgressBar.new()
-    progress_bar.name = "ProgressBar"
-    progress_bar.size = Vector2(300, 12)
-    progress_bar.position = Vector2(10, 10)
-    progress_bar.max_value = 100
-    ui_root.add_child(progress_bar)
-    
-    # Topic title
-    var title = Label.new()
-    title.name = "TopicTitle"
-    title.position = Vector2(10, 30)
-    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-    title.add_theme_font_size_override("font_size", 20)
-    title.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
-    ui_root.add_child(title)
-    
-    # Progress label
-    var progress_label = Label.new()
-    progress_label.name = "ProgressLabel"
-    progress_label.position = Vector2(10, 55)
-    progress_label.add_theme_font_size_override("font_size", 14)
-    progress_label.add_theme_color_override("font_color", Color(0.7, 0.75, 0.9))
-    ui_root.add_child(progress_label)
+func _on_back_pressed() -> void:
+	if is_instance_valid(_presentation):
+		_presentation.go_back()
 
-func teleport_student(from_menu: bool = true):
-    """Instant teleport with cinematic camera rotation to face Angel"""
-    if from_menu:
-        # Start from far away, rotate camera to face Angel
-        _cinematic_entrance()
-    else:
-        # Direct placement
-        _position_camera_on_angel()
+func _on_hint_pressed() -> void:
+	if is_instance_valid(_presentation):
+		_presentation.request_hint()
 
-func _cinematic_entrance():
-    # Start camera far back and high
-    camera.global_position = Vector2(0, -800)
-    camera.rotation = -PI / 4
-    camera.zoom = Vector2(2.0, 2.0)
-    
-    # Ensure Angel is spawned
-    _ensure_angel_spawned()
-    
-    # Animate camera to Angel
-    var tween = create_tween()
-    tween.set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUART)
-    tween.set_loops(1)
-    
-    # Rotate to face Angel
-    tween.tween_property(camera, "rotation", 0.0, 2.0)
-    
-    # Zoom in and center on Angel
-    tween.parallel().tween_property(camera, "zoom", Vector2(1.0, 1.0), 2.0)
-    tween.parallel().tween_property(camera, "global_position", angel.global_position, 2.0)
-    
-    # Trigger Angel greeting after camera settles
-    tween.parallel().tween_callback(_on_camera_settled).set_delay(1.8)
+func _on_play_pressed() -> void:
+	if is_instance_valid(_presentation):
+		_presentation.toggle_play()
 
-func _position_camera_on_angel():
-    _ensure_angel_spawned()
-    camera.global_position = angel.global_position
-    camera.rotation = 0
+func _on_send_pressed() -> void:
+	var text = _answer_edit.text.strip_edges()
+	if text.is_empty():
+		return
+	_answer_edit.clear()
+	
+	if is_instance_valid(_presentation):
+		_presentation.handle_student_input(text)
 
-func _ensure_angel_spawned():
-    if not angel or not is_instance_valid(angel):
-        var angel_scene = load("res://scenes/angel.tscn")
-        if angel_scene:
-            angel = angel_scene.instantiate()
-            angel.name = "AngelCompanion"
-            island_root.add_child(angel)
-            angel.global_position = Vector2(0, -50)
-            
-            # Setup Angel
-            angel.set_student_name(get_student_name())
-            angel.set_trust_level(get_trust_level())
-            angel.face_camera(camera)
-    
-    # Add speech bubble if not present
-    if not angel.get_node_or_null("SpeechBubble"):
-        var bubble_scene = load("res://scenes/speech_bubble.tscn")
-        if bubble_scene:
-            var bubble = bubble_scene.instantiate()
-            bubble.name = "SpeechBubble"
-            angel.add_child(bubble)
-
-func _on_camera_settled():
-    if angel:
-        var topic_title = topic_data.get("title", "Lesson").toString()
-        angel.greet_student(get_student_name())
-        angel.speak("خوش آمدید! آج ہم %s سیکھیں گے۔ چلو شروع کرتے ہیں۔" % topic_title, "happy", 4.0)
-
-func get_student_name() -> String:
-    var session = get_node_or_null("/root/GameSession")
-    return session.selected_topic_id if session else "دوست"
-
-func get_trust_level() -> float:
-    var progress = get_node_or_null("/root/LearningProgress")
-    if progress and progress.LoadProgress():
-        var topic = progress.GetTopic(lesson_id)
-        return topic.get("mastered", false) ? 1.0 : 0.0
-    return 0.0
-
-func _process(delta):
-    # Update UI progress
-    var progress_bar = ui_root.get_node_or_null("ProgressBar")
-    var progress_label = ui_root.get_node_or_null("ProgressLabel")
-    var title_label = ui_root.get_node_or_null("TopicTitle")
-    
-    if title_label and topic_data.has("title"):
-        title_label.text = topic_data["title"].toString()
-    
-    if progress_bar and progress_label:
-        # Calculate progress based on lesson phase
-        var progress_map = {0: 10, 1: 35, 2: 65, 3: 90, 4: 100}
-        var prog = progress_map.get(lesson_phase, 0)
-        progress_bar.value = prog
-        progress_label.text = "Progress: %d%%" % prog
-
-func advance_phase():
-    lesson_phase += 1
-    if lesson_phase > 4:
-        lesson_phase = 4
-    _on_phase_changed()
-
-func _on_phase_changed():
-    match lesson_phase:
-        1: _start_teaching_phase()
-        2: _start_practice_phase()
-        3: _start_quiz_phase()
-        4: _show_score()
-
-func _start_teaching_phase():
-    if angel:
-        angel.speak("چلو شروع کرتے ہیں۔ پہلے سمجھتے ہیں کہ ناطق اور غیر ناطق اعداد کیا ہیں۔", "thinking")
-
-func _start_practice_phase():
-    if angel:
-        angel.speak("اب آپ کی باری ہے! مشق کریں۔", "happy")
-
-func _start_quiz_phase():
-    if angel:
-        angel.speak("اب چیوٹئز! تین سوالات ہیں۔ تیار ہو؟", "excited")
-
-func _show_score():
-    if angel:
-        angel.speak("شاندار! تم نے مکمل کر لیا۔ اسکور دیکھیں۔", "excited")
+func _on_presentation_finished() -> void:
+	emit_signal("lesson_finished")
+	get_tree().change_scene_to_file("res://scenes/ui_menu.tscn")

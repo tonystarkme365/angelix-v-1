@@ -1,182 +1,183 @@
+extends Node
 class_name UrduRenderer
 
-## Renders mixed Urdu (Nastaliq) + English text with proper RTL/LTR handling
+## Urdu text renderer using Noto Nastaliq Urdu font
+## Handles RTL layout, inline English, and mixed Urdu/English text
 
-@tool
-static var urdu_font: Font
-static var english_font: Font
-static var glossary_color = Color(0.98, 0.72, 0.25, 1.0)  # Gold for glossary terms
+## Font paths
+const URDU_FONT_PATH = "res://resources/fonts/NotoNastaliqUrdu-Regular.ttf"
+const ENGLISH_FONT_PATH = "res://resources/fonts/Inter-Regular.ttf"
 
+## Cache for loaded fonts
+static var _urdu_font: Font = null
+static var _english_font: Font = null
+
+## Urdu RTL mark
+const RLM = "\u200F"
+## English LTR mark
+const LRM = "\u200E"
+
+## Initialize static fonts
 func _init():
-	urdu_font = load("res://fonts/NotoNastaliqUrdu-Regular.ttf")
-	english_font = load("res://fonts/Inter-Regular.ttf")
-	if urdu_font == null:
-		push_warning("UrduRenderer: Noto Nastaliq font not found at res://fonts/NotoNastaliqUrdu-Regular.ttf")
-	if english_font == null:
-		push_warning("UrduRenderer: Inter font not found at res://fonts/Inter-Regular.ttf")
+	if _urdu_font == null:
+		_urdu_font = load(URDU_FONT_PATH)
+	if _english_font == null:
+		_english_font = load(ENGLISH_FONT_PATH)
 
-## Segments mixed text into renderable segments with proper font/direction
-## Input: "دیکھو name، rational number وہ ہے جو fraction کی صورت میں لکھا جا سکے۔"
-## Output: Array of {text, font, dir, color, glossary_data}
-static func segment_mixed_text(text: String, glossary_db: Dictionary = {}) -> Array[Dictionary]:
+## Render mixed Urdu/English text as RichTextLabel BBCode
+## Urdu segments are wrapped with [font] and RTL marks
+## English segments remain LTR
+static func render_mixed_text(urdu_text: String, english_text: String = "") -> String:
+	var result = ""
+	
+	if urdu_text != "":
+		# Wrap Urdu in RTL marks and font
+		result += "[font=" + URDU_FONT_PATH + "]" + RLM + urdu_text + LRM + "[/font]"
+	
+	if english_text != "":
+		if result != "":
+			result += " "
+		result += english_text
+	
+	return result
+
+## Split mixed Roman Urdu/English text into segments
+## Uses heuristics to detect Urdu words (common patterns)
+static func parse_mixed_text(text: String) -> Array:
 	var segments = []
+	var words = text.split(" ")
 	var current_urdu = ""
 	var current_english = ""
-	var in_urdu = true  # Default to Urdu for Pakistani context
 	
-	for char in text:
-		if is_urdu_char(char):
+	## Common Urdu words (Roman Urdu) that should be rendered in Nastaliq
+	var urdu_words = {
+		"chalo": true, "dekho": true, "samajh": true, "aya": true, "beta": true, "shabash": true, "koi": true, "baat": true, "nahi": true,
+		"main": true, "aapke": true, "saath": true, "hoon": true, "kaam": true, "karein": true, "theek": true, "hai": true,
+		"shukriya": true, "kaise": true, "ho": true, "kya": true, "haal": true, "tum": true, "kaun": true, "aur": true,
+		"hua": true, "hui": true, "hain": true, "hoon": true,
+		"yeh": true, "woh": true, "ye": true, "wo": true, "hai": true, "hain": true, "tha": true, "thi": true, "the": true,
+		"ya": true, "lekin": true, "par": true, "ki": true, "ka": true, "ke": true, "kuch": true,
+		"sab": true, "sabse": true, "zyada": true, "kam": true, "bahut": true, "thoda": true, "thodi": true,
+		"acha": true, "accha": true, "bura": true, "buri": true, "achha": true,
+		"bilkul": true, "zaroor": true, "zaroori": true, "zarur": true, "zaruri": true,
+		"bas": true, "bus": true, "abhi": true, "ab": true, "phir": true, "fir": true, "bad": true, "baad": true,
+		"pehle": true, "pehla": true, "pehli": true, "aakhri": true,
+		"naya": true, "naye": true, "nayi": true, "purana": true, "purane": true, "purani": true,
+		"bada": true, "bade": true, "badi": true, "chota": true, "chote": true, "choti": true,
+		"lamba": true, "lambe": true, "lambi": true,
+		"mool": true, "moolya": true, "mooly": true, "kimat": true, "dam": true, "mehengai": true,
+		"sasta": true, "saste": true, "sasti": true, "mehnga": true, "mehenge": true, "mehngi": true,
+		"theek": true, "sahi": true, "galat": true, "ghalat": true, "sach": true, "jhooth": true,
+		"haan": true, "han": true, "ji": true, "nahi": true, "nahin": true, "na": true,
+		"kya": true, "kyun": true, "kyon": true, "kaise": true, "kaisa": true, "kaisi": true,
+		"kahan": true, "kidhar": true, "kab": true, "kabhi": true,
+		"kon": true, "kaun": true, "kis": true, "kiska": true, "kiske": true, "kisko": true,
+		"iska": true, "uska": true, "unka": true, "unki": true, "unke": true,
+		"mera": true, "mere": true, "meri": true, "tera": true, "tere": true, "teri": true,
+		"hamara": true, "hamare": true, "hamari": true, "tumhara": true, "tumhare": true, "tumhari": true,
+		"unka": true, "unki": true, "unke": true, "inka": true, "inki": true, "inke": true
+	}
+	var words = text.split(" ")
+	for word in words:
+		var clean_word = word.to_lower().strip_edges(".,!?;:()[]{}\"'")
+		var is_urdu = urdu_words.has(clean_word)
+		
+		if is_urdu:
 			if current_english != "":
-				segments.append(_make_segment(current_english, english_font, "ltr", Color.WHITE, {}))
+				segments.append({"text": current_english, "type": "english"})
 				current_english = ""
-			current_urdu += char
-			in_urdu = true
-		elif is_english_char(char) or char in "0123456789.,!?%()[]{}:;/-+=":
+			current_urdu += word + " "
+		else:
 			if current_urdu != "":
-				segments.append(_make_segment(current_urdu, urdu_font, "rtl", Color(0.95, 0.95, 1.0), {}))
+				segments.append({"text": current_urdu.strip(), "type": "urdu"})
 				current_urdu = ""
-			current_english += char
-			in_urdu = false
-		else:  # punctuation, spaces, other
-			if in_urdu:
-				current_urdu += char
-			else:
-				current_english += char
+			current_english += word + " "
 	
-	# Flush remaining
 	if current_urdu != "":
-		segments.append(_make_segment(current_urdu, urdu_font, "rtl", Color(0.95, 0.95, 1.0), {}))
+		segments.append({"text": current_urdu.strip(), "type": "urdu"})
 	if current_english != "":
-		segments.append(_make_segment(current_english, english_font, "ltr", Color.WHITE, {}))
-	
-	# Post-process: check for glossary terms in English segments
-	if glossary_db:
-		segments = _inject_glossary_links(segments, glossary_db)
+		segments.append({"text": current_english.strip(), "type": "english"})
 	
 	return segments
 
-static func _make_segment(text: String, font: Font, dir: String, color: Color, glossary_data: Dictionary) -> Dictionary:
-	return {
-		"text": text,
-		"font": font,
-		"dir": dir,
-		"color": color,
-		"glossary_data": glossary_data
-	}
-
-static func _inject_glossary_links(segments: Array, glossary_db: Dictionary) -> Array:
-	var result = []
-	for seg in segments:
-		if seg.font == english_font and seg.text.length() > 2:
-			# Check if any glossary term exists in this segment
-			var words = seg.text.split(" ")
-			var processed = ""
-			for word in words:
-				var clean_word = word.strip_edges().to_lower()
-				if glossary_db.has(clean_word):
-					# Split and add glossary link
-					if processed != "":
-						result.append(_make_segment(processed.strip_edges(), english_font, "ltr", Color.WHITE, {}))
-						processed = ""
-					result.append({
-						"text": word,
-						"font": english_font,
-						"dir": "ltr",
-						"color": Color(0.98, 0.72, 0.25, 1.0),  # Gold
-						"underline": true,
-						"glossary_data": glossary_db[clean_word]
-					})
-				else:
-					processed += word + " "
-			if processed != "":
-				result.append(_make_segment(processed.strip_edges(), english_font, "ltr", Color.WHITE, {}))
-		else:
-			result.append(seg)
-	return result
-
-static func is_urdu_char(char: String) -> bool:
-	var code = char.ord_at(0)
-	# Urdu Unicode blocks
-	return (code >= 0x0600 and code <= 0x06FF) or \
-	       (code >= 0x0750 and code <= 0x077F) or \
-	       (code >= 0x08A0 and code <= 0x08FF) or \
-	       (code >= 0xFB50 and code <= 0xFDFF) or \
-	       (code >= 0xFE70 and code <= 0xFEFF)
-
-static func is_english_char(char: String) -> bool:
-	var code = char.ord_at(0)
-	return (code >= 0x0041 and code <= 0x005A) or (code >= 0x0061 and code <= 0x007A)
-
-## Render segments to RichTextLabel BBCode
-static func to_bbcode(segments: Array) -> String:
+## Render text segments as BBCode for RichTextLabel
+static func segments_to_bbcode(segments: Array) -> String:
 	var bbcode = ""
 	for seg in segments:
-		var color_hex = _color_to_hex(seg.color)
-		var font_tag = ""
-		if seg.font == urdu_font:
-			font_tag = "[font=res://fonts/NotoNastaliqUrdu-Regular.ttf]"
-		elif seg.font == english_font:
-			font_tag = "[font=res://fonts/Inter-Regular.ttf]"
-		
-		var dir_tag = ""
-		if seg.dir == "rtl":
-			dir_tag = "[right]"
-		
-		var underline = ""
-		if seg.underline:
-			underline = "[u]"
-		
-		var glossary_click = ""
-		if seg.glossary_data:
-			# Add clickable link for glossary
-			glossary_click = "[url=glossary://%s]%s[/url]"
-		
-		bbcode += "%s%s%s%s%s[/u]%s[/right][/font]" % [font_tag, dir_tag, underline, color_tag, seg.text, underline, dir_tag]
-	return bbcode
-
-static func _color_to_hex(color: Color) -> String:
-	var r = int(color.r * 255)
-	var g = int(color.g * 255)
-	var b = int(color.b * 255)
-	return "#%02x%02x%02x" % [r, g, b]
-
-## New: Render segments directly to RichTextLabel via append_text
-static func append_to_richtext(rich_text: RichTextLabel, segments: Array) -> void:
-	rich_text.clear()
-	rich_text.bbcode_enabled = true
-	
-	for seg in segments:
-		var color_hex = _color_to_hex(seg.color)
-		var font_path = ""
-		if seg.font == urdu_font:
-			rich_text.push_font(urdu_font)
-		elif seg.font == english_font:
-			rich_text.push_font(english_font)
-		
-		if seg.dir == "rtl":
-			rich_text.push_align(RichTextLabel.ALIGN_RIGHT)
-		
-		if seg.underline:
-			rich_text.push_underline()
-		
-		if seg.glossary_data:
-			# Add clickable link for glossary
-			rich_text.push_meta(seg.glossary_data.get("english", ""))
-			rich_text.add_text(seg.text)
-			rich_text.pop()
+		if seg.type == "urdu":
+			bbcode += "[font=res://resources/fonts/NotoNastaliqUrdu-Regular.ttf]\u200F" + seg.text + "\u200E[/font]"
 		else:
-			rich_text.add_text(seg.text)
-		
-		if seg.underline:
-			rich_text.pop()  # underline
-		if seg.dir == "rtl":
-			rich_text.pop()  # alignment
-		if seg.font:
-			rich_text.pop()  # font
+			bbcode += seg.text
+		bbcode += " "
+	return bbcode.strip()
 
-## Helper: Get glossary entry for a term
-static func get_glossary_entry(term: String, glossary_db: Dictionary) -> Dictionary:
-	var clean = term.strip_edges().to_lower()
-	if glossary_db.has(clean):
-		return glossary_db[clean]
-	return {}
+## Create a RichTextLabel with proper Urdu rendering
+static func create_urdu_label(text: String, font_size: int = 16) -> RichTextLabel:
+	var label = RichTextLabel.new()
+	label.bbcode_enabled = true
+	label.fit_content = true
+	
+	var segments = parse_mixed_text(text)
+	var bbcode = segments_to_bbcode(segments)
+	
+	# Add font size
+	bbcode = "[font_size=" + str(font_size) + "]" + bbcode + "[/font_size]"
+	
+	label.bbcode_text = bbcode
+	return label
+
+## Replace Roman Urdu in text with actual Urdu Nastaliq from glossary
+static func replace_with_nastaliq(text: String, glossary: Dictionary) -> String:
+	var result = text
+	for term in glossary:
+		var english = term.get("english", "").to_lower()
+		var nastaliq = term.get("urdu_nastaliq", "")
+		if nastaliq != "" and english != "":
+			# Case-insensitive replacement
+			var pattern = "(?i)\\b" + english + "\\b"
+			result = result.regsub(pattern, nastaliq)
+	return result
+
+## Get Nastaliq for a term from glossary
+static func get_nastaliq(term: String, glossary: Dictionary) -> String:
+	var lower = term.to_lower()
+	for t in glossary:
+		if t.get("english", "").to_lower() == lower:
+			return t.get("urdu_nastaliq", "")
+	return ""
+
+## Check if text contains Urdu words that should be rendered in Nastaliq
+static func has_urdu_words(text: String) -> bool:
+	var urdu_words = {
+		"chalo": true, "dekho": true, "samajh": true, "aya": true, "beta": true, "shabash": true, "koi": true, "baat": true, "nahi": true,
+		"main": true, "aapke": true, "saath": true, "hoon": true, "kaam": true, "karein": true, "theek": true, "hai": true,
+		"shukriya": true, "kaise": true, "ho": true, "kya": true, "haal": true, "tum": true, "kaun": true, "aur": true,
+		"hua": true, "hui": true, "hain": true, "hoon": true,
+		"yeh": true, "woh": true, "ye": true, "wo": true, "hai": true, "hain": true, "tha": true, "thi": true, "the": true,
+		"ya": true, "lekin": true, "par": true, "ki": true, "ka": true, "ke": true, "kuch": true,
+		"sab": true, "sabse": true, "zyada": true, "kam": true, "bahut": true, "thoda": true, "thodi": true,
+		"acha": true, "accha": true, "bura": true, "buri": true, "achha": true,
+		"bilkul": true, "zaroor": true, "zaroori": true, "zarur": true, "zaruri": true,
+		"bas": true, "bus": true, "abhi": true, "ab": true, "phir": true, "fir": true, "bad": true, "baad": true,
+		"pehle": true, "pehla": true, "pehli": true, "aakhri": true,
+		"naya": true, "naye": true, "nayi": true, "purana": true, "purane": true, "purani": true,
+		"bada": true, "bade": true, "badi": true, "chota": true, "chote": true, "choti": true,
+		"lamba": true, "lambe": true, "lambi": true,
+		"mool": true, "moolya": true, "mooly": true, "kimat": true, "dam": true, "mehengai": true,
+		"sasta": true, "saste": true, "sasti": true, "mehnga": true, "mehenge": true, "mehngi": true,
+		"theek": true, "sahi": true, "galat": true, "ghalat": true, "sach": true, "jhooth": true,
+		"haan": true, "han": true, "ji": true, "nahi": true, "nahin": true, "na": true,
+		"kya": true, "kyun": true, "kyon": true, "kaise": true, "kaisa": true, "kaisi": true,
+		"kahan": true, "kidhar": true, "kab": true, "kabhi": true,
+		"kon": true, "kaun": true, "kis": true, "kiska": true, "kiske": true, "kisko": true,
+		"iska": true, "uska": true, "unka": true, "unki": true, "unke": true,
+		"mera": true, "mere": true, "meri": true, "tera": true, "tere": true, "teri": true,
+		"hamara": true, "hamare": true, "hamari": true, "tumhara": true, "tumhare": true, "tumhari": true,
+		"unka": true, "unki": true, "unke": true, "inka": true, "inki": true, "inke": true
+	}
+	var words = text.to_lower().split(" ")
+	for word in words:
+		var clean = word.strip_edges(".,!?;:()[]{}\"'")
+		if clean in urdu_words:
+			return true
+	return false
