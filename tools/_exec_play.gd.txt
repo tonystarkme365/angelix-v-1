@@ -1,4 +1,4 @@
-var root_node = tree.current_scene
+var root_node = get_tree().current_scene
 var stack = [root_node]
 var clicked = 0
 while not stack.is_empty():

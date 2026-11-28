@@ -425,7 +425,7 @@ func _show_cards(entries: Array, color: Color, callback: Callable):
 	_clear_children(grid)
 	
 	for entry in entries:
-		var btn = _make_button("", color, 104)
+		var btn = _make_button(entry.get("title", ""), color, 104)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.disabled = not entry.get("enabled", true)
 		btn.pressed.connect(callback.bind(entry))

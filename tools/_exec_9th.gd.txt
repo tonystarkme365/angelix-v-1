@@ -1,5 +1,5 @@
 var target = "9th Class"
-var root_node = tree.current_scene
+var root_node = get_tree().current_scene
 var stack = [root_node]
 var found = null
 while not stack.is_empty() and found == null:
