@@ -1,58 +1,10 @@
-# Angelix 2.0 - Kilo Rules (Godot 4.7.2 .NET, MCP-driven)
-
-## The ONE verification path (never use standalone godot.exe for UI testing)
-Headless/standalone `godot.exe` bypasses the editor's EngineDebugger, so `MCPGameBridge`
-never attaches and port 6550 stays closed. UI MUST be driven through the Godot MCP
-WebSocket server that the EDITOR plugin exposes.
-
-- Editor:  C:\Godot\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64.exe
-- Console: C:\Godot\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe
-- Python:  C:\Users\Abeel Computer\AppData\Local\Programs\Python\Python314\python.exe
-- MCP client: tools\godot_mcp_client.py  (ws://127.0.0.1:6550)
-
-## Mandatory verification loop after EVERY small change
-1. Ensure the Godot editor is running with the project open (plugin binds 127.0.0.1:6550):
-   cmd /c start "" "...\Godot_v4.7.2-stable_mono_win64.exe" --editor --path "<repo>"
-   then confirm:  cmd /c "netstat -ano | findstr :6550"   (must show LISTENING)
-2. Static checks:
-   "& <python>" tools\godot_mcp_client.py handshake        # expect status success, project Angelix
-   "<console.exe>" --headless --check-only --path .        # 0 parse / UTF-8 errors
-3. Launch through MCP so the bridge attaches:
-   "& <python>" tools\godot_mcp_client.py run_project      # expect bridge_ready:true
-4. Inspect + drive + LOOK (vision) at each screen:
-   "& <python>" tools\godot_mcp_client.py runtime "{\"select\":\"visible\",\"max_nodes\":80}"
-   "& <python>" tools\godot_mcp_client.py exec "@tools\_exec_<step>.gd.txt"   # emit Button.pressed
-   "& <python>" tools\godot_mcp_client.py screenshot screenshots/<name>.png 900
-   Then CALL the read tool on the PNG and confirm the expected widgets are actually
-   rendered (not clipped). A RuntimeError "Server closed connection" on first connect
-   is a stale-VS-Code-client race: retry once.
-5. When done:  "& <python>" tools\godot_mcp_client.py stop
-6. Commit + push every verified milestone:
-   git add -A && git commit -m "..." && git push origin main
-
-## exec_run contract (for clicking non-text Buttons and reading/mutating state)
-- Command "exec_run" params key is "source" (NOT "code").
-- The source is wrapped as the BODY of _mcp_run(tree, ...). `tree` is ALREADY a
-  binding — do NOT declare `var tree`. Use Engine.get_main_loop() if needed.
-- It is synchronous only (no await). Return a value to see it in result.result.
-- Card buttons in the menu have EMPTY .text; their title lives in a child Label.
-  To click a card, find a Button that has a descendant Label whose text matches.
-- Input sequences (execute_input_sequence) support action/key/joy_button/axis/look,
-  NOT raw mouse clicks. Use exec_run Button.pressed.emit() for UI navigation.
-
-## Forbidden
-- Running standalone godot.exe / --headless to "test" UI (no EngineDebugger => no bridge).
-- Asking the user to click/test manually.
-- Declaring a UI screen "done" without a captured PNG you visually inspected.
-- Committing screenshots of a screen you did not actually look at.
-
-## Layout gotcha (root cause already fixed once)
-MarginContainer/Control sizing: setting only `anchors_preset` does NOT resize a node.
-Always use `set_anchors_and_offsets_preset(PRESET_FULL_RECT)` so ScrollContainer is not
-squeezed to height 0 (that clipped PLAY + Angel portrait on the Home screen).
-
-## Project facts
-- GDScript project on Godot 4.7.2; main scene res://scenes/ui_menu.tscn
-- First lesson: math.u01.rational-numbers (2x5-min micro-cycles) -> island_rational_numbers.tscn
-- Autoloads: GameSession, VoiceManager, GlossaryManager, MCPGameBridge
-- Remote: https://github.com/tonystarkme365/angelix-v-1 (branch main)
+=== MULTI-MODEL ROUTING & REASONING CHUNKING RULES ===
+1. Two-Model Specialist Setup (C:\Users\Abeel Computer\.config\kilo\kilo.jsonc):
+- Primary Model (code, orchestrator, ask, debug): kilo/nvidia/nemotron-3-ultra-550b-a55b:free (text-only flagship coder/architect).
+- Multimodal Subagent (vision): kilo/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (Image + Audio perception specialist).
+2. When & How to Switch Models:
+- Use Nemotron 3 Ultra 550B for ALL planning, code generation, file edits, bash/CLI commands, Godot builds, Wrangler/Playwright runs, and Git pushes. NEVER feed PNG/JPG/WAV files directly to Ultra 550B.
+- Whenever visual or audio verification is required (Godot MCP screenshots, multi-frame Angel animations, Nastaliq Urdu RTL rendering, generated sprites/audio in assets/, or Playwright Desktop/Mobile screenshots), IMMEDIATELY delegate via the task tool with subagent_type: "vision", passing the exact media file paths and visual/audio assertions to verify.
+- The vision subagent returns a concise PASS/FAIL defect list so Ultra 550B can fix any code/layout issues immediately.
+3. Reasoning Chunking Rule:
+- Keep every reasoning block concise (3–5 sentences max) and execute one concrete tool call at a time; never read package-lock.json or binary/cache files directly.
