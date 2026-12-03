@@ -22,6 +22,8 @@ const COL_MUTED := Color(0.62, 0.67, 0.82)
 const COL_GOOD := Color(0.30, 0.85, 0.60)
 const COL_BAD := Color(0.95, 0.42, 0.42)
 
+const VALID_MOODS := ["happy", "thinking", "excited", "neutral"]
+
 ## When true (embedded as the world's lesson overlay), the lesson hides its
 ## own back button and ignores back navigation; the world controller owns
 ## closing the overlay and handling the Android back key. Standalone use
@@ -567,7 +569,7 @@ func _angel_say(text: String, mood: String) -> void:
 ## glow energy, bob amplitude) plus a panel accent color here. Unknown moods
 ## fall back to "neutral".
 func _apply_angel_mood(mood: String) -> void:
-	var safe := mood if mood in AngelBrain.MOODS else "neutral"
+	var safe := mood if mood in VALID_MOODS else "neutral"
 	var col := Color(0.62, 0.67, 0.82)
 	match safe:
 		"happy":

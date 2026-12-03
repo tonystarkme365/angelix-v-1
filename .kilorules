@@ -1,10 +1,232 @@
-=== MULTI-MODEL ROUTING & REASONING CHUNKING RULES ===
-1. Two-Model Specialist Setup (C:\Users\Abeel Computer\.config\kilo\kilo.jsonc):
-- Primary Model (code, orchestrator, ask, debug): kilo/nvidia/nemotron-3-ultra-550b-a55b:free (text-only flagship coder/architect).
-- Multimodal Subagent (vision): kilo/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free (Image + Audio perception specialist).
-2. When & How to Switch Models:
-- Use Nemotron 3 Ultra 550B for ALL planning, code generation, file edits, bash/CLI commands, Godot builds, Wrangler/Playwright runs, and Git pushes. NEVER feed PNG/JPG/WAV files directly to Ultra 550B.
-- Whenever visual or audio verification is required (Godot MCP screenshots, multi-frame Angel animations, Nastaliq Urdu RTL rendering, generated sprites/audio in assets/, or Playwright Desktop/Mobile screenshots), IMMEDIATELY delegate via the task tool with subagent_type: "vision", passing the exact media file paths and visual/audio assertions to verify.
-- The vision subagent returns a concise PASS/FAIL defect list so Ultra 550B can fix any code/layout issues immediately.
-3. Reasoning Chunking Rule:
-- Keep every reasoning block concise (3–5 sentences max) and execute one concrete tool call at a time; never read package-lock.json or binary/cache files directly.
+# Kilo Operational Manual — angelix-v-1 Workspace
+# AUTO-GENERATED & VERIFIED ON 2026-11-30 — DO NOT EDIT MANUALLY WITHOUT RE-VERIFICATION
+
+============================================================================
+CHAPTER 1 — PLANNING, TASK DECOMPOSITION & TODOWRITE DISCIPLINE
+============================================================================
+- At the START of every request, break the objective into small, atomic, verifiable milestones using `todowrite`.
+- Keep EXACTLY ONE item `in_progress` at a time. Mark `completed` IMMEDIATELY after verification (not after intent).
+- Never ask the user to manually test UI, create GitHub repos, download assets, or run verification steps — AUTOMATE every step end-to-end.
+- If a step fails, add a follow-up todo describing the blocker; keep the original `in_progress` until resolved.
+
+============================================================================
+CHAPTER 2 — REASONING CHUNKING & ANTI-STALL EXECUTION RULE
+============================================================================
+- Keep every reasoning block concise (3–5 sentences max) and execute ONE concrete tool call per turn.
+- Never call `read` on giant lockfiles (package-lock.json) or binary/cache folders (.godot/, .import/, node_modules/, __pycache__/).
+- In Orchestrator mode: NEVER call `bash`, `read`, `edit`, or `wait` directly — ALWAYS delegate via `task` tool.
+- In Code mode: call `bash`, `read`, `edit` directly as needed.
+
+============================================================================
+CHAPTER 3 — MULTI-AGENT & TWO-MODEL ROUTING (Nemotron 3 Ultra 550B + Nemotron 3 Nano Omni 30B)
+============================================================================
+- Primary Coding & Reasoning Model (code, orchestrator, ask, debug):
+  `kilo/nvidia/nemotron-3-ultra-550b-a55b:free` (65,536 max output tokens, text-only).
+- Multimodal Perception Subagent (vision):
+  `kilo/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` (Image + Audio capable).
+- Model Switching Protocol:
+  * Use Nemotron 3 Ultra 550B for ALL planning, GDScript/C#/JS coding, CLI commands, builds, Git operations.
+  * NEVER pass PNG/JPG/WAV/MP4 files directly to Ultra 550B.
+  * Whenever visual/audio verification is required (Godot MCP screenshots, Angel animations, Nastaliq Urdu RTL, generated sprites/audio, Playwright screenshots):
+    1. FIRST confirm via `glob` or `bash` that the EXACT media file exists on disk.
+    2. Spawn `task` with `subagent_type: "vision"` passing the FULL REAL FILE PATH (e.g., `screenshots/01a_home.png`).
+    3. NEVER pass a placeholder name like `image.png`.
+  * Vision subagent returns a concise PASS/FAIL defect list; Ultra 550B applies code fixes immediately.
+  * **Clipboard Screenshot Capture Rule**: Pasted chat attachments are not visible to Nemotron 3 Ultra. Whenever the user says "check clipboard" or "check my screenshot" (after taking a screenshot with Win+Shift+S / PrintScreen), IMMEDIATELY run this PowerShell command in bash to save the Windows clipboard image to disk, then pass `screenshots/clipboard.png` to `task` (subagent_type: "vision"):
+    ```powershell
+    powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms; $img = [Windows.Forms.Clipboard]::GetImage(); if ($img) { New-Item -ItemType Directory -Force -Path screenshots | Out-Null; $img.Save('screenshots/clipboard.png'); Write-Output 'SAVED' } else { Write-Output 'NO_IMAGE' }"
+    ```
+
+============================================================================
+CHAPTER 4 — GODOT 4.7.2 (.NET) LAUNCHING, HEADLESS GATES & FULL GUI ACCESS
+============================================================================
+## VERIFIED EXACT BINARIES (2026-11-30)
+- GUI Editor:     `C:\Godot\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64.exe`
+- Headless / Console: `C:\Godot\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe`
+- Project root:   `C:\Users\ABeel Computer\Documents\angelix-v-1`
+- MCP addon path: `C:\Users\ABeel Computer\Documents\angelix-v-1\addons\godot_mcp\` (port 127.0.0.1:6550)
+
+## MANDATORY BUILD & PARSE GATE (must exit 0 before EVERY launch)
+1. `dotnet build`  (0 C# errors, 0 warnings)
+2. `Godot_v4.7.2-stable_mono_win64_console.exe --headless --import --path "C:\Users\ABeel Computer\Documents\angelix-v-1"`
+   (generates .import metadata for new PNG/WAV/TTF assets)
+3. `Godot_v4.7.2-stable_mono_win64_console.exe --headless --check-only --path "C:\Users\ABeel Computer\Documents\angelix-v-1"`
+   (0 GDScript parse errors, 0 UTF-8 0xd7/0xb2 Unicode errors)
+
+## FULL GUI ACCESS & LIVE CONTROL (3 METHODS)
+### Method 1: Godot MCP Server (127.0.0.1:6550) — PRIMARY
+- Use `run_project`, `stop_project`, `get_runtime_logs`, `capture_screenshot`, `click_ui`, `type_text`, `wait_for_node`, live scene tree inspection.
+- MCP server MUST be running inside the open Godot Editor (addon enabled in project.godot).
+
+### Method 2: Launching Editor Automatically if Closed
+- Check if editor running: `tasklist | findstr Godot_v4.7.2-stable_mono_win64.exe`
+- If not running: `Start-Process "C:\Godot\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64.exe" -ArgumentList "--editor --path \"C:\Users\ABeel Computer\Documents\angelix-v-1\""`
+- Wait for MCP port 6550 to listen (poll `netstat -ano | findstr :6550` or TCP connect test).
+
+### Method 3: Windows Desktop GUI Automation Fallback
+- If native OS/Editor modal dialog blocks MCP, drive Godot window programmatically:
+  * PowerShell: `Add-Type -AssemblyName UIAutomationClient` + `UIAutomationClient` APIs
+  * Python: `pywinauto` / `pyautogui` / `PIL.ImageGrab` for full-window screenshots.
+
+## CRASH LOG INSPECTION
+- Always check: `C:\Users\ABeel Computer\AppData\Roaming\Godot\app_userdata\Angelix\logs\godot.log` whenever any error occurs.
+
+============================================================================
+CHAPTER 5 — PINOKIO FRESH SETUP, INITIAL REQUIREMENTS & GUI ACCESS
+============================================================================
+## VERIFIED PINOKIO PATHS (2026-11-30)
+- Primary install:     `C:\Pinokio`  (executable: `C:\Pinokio\Pinokio.exe`)
+- User data directory: `%LOCALAPPDATA%\Programs\Pinokio`  (i.e., `C:\Users\ABeel Computer\AppData\Local\Programs\Pinokio`)
+- Pinokio in PATH:     NO — must use full path `C:\Pinokio\Pinokio.exe`
+- Currently running:   NO (fresh device, first-run required)
+
+## FIRST-TIME / FRESH INITIALIZATION PROCEDURE
+1. Launch Pinokio:
+   `Start-Process "C:\Pinokio\Pinokio.exe"`
+2. Wait for local web/desktop server to initialize (default `http://127.0.0.1:42000` or active port shown in UI).
+3. Complete Pinokio's first-run requirements via its UI:
+   - Create Pinokio home workspace
+   - Verify bundled/system: `git`, `python`, `node`, `conda`/`uv`, `ffmpeg`
+   - Install any missing runtimes Pinokio prompts for.
+4. Gain Full GUI & API Access to Pinokio:
+   - **Playwright CDP**: `playwright.chromium.connect_over_cdp("http://127.0.0.1:42000")` (if Pinokio exposes CDP)
+   - **HTTP API**: `http://127.0.0.1:42000/api` (check Pinokio docs for endpoints)
+   - **Windows UI Automation**: `pywinauto` / PowerShell UIAutomation to drive Pinokio's Chromium/Electron window directly.
+   - Use these to search, install, start, stop local AI apps inside Pinokio hands-free:
+     * Flux / SDXL image generators
+     * Piper / Kokoro TTS
+     * Whisper STT
+     * FFmpeg
+
+============================================================================
+CHAPTER 6 — AUTONOMOUS 2D GAME ASSET, AUDIO & URDU CORPUS GENERATION
+============================================================================
+All scripts live in `C:\Users\ABeel Computer\Documents\angelix-v-1\tools\` and output to `assets/`.
+
+### tools/generate_art.py
+- Generates custom 2D illustrations, character expression sprites, parallax backgrounds.
+- Priority 1: Local Pinokio image endpoints (when Pinokio running with Flux/SDXL app).
+- Priority 2: Keyless web endpoint `https://image.pollinations.ai/prompt/<URL_ENCODED_PROMPT>`.
+- Post-process: Pillow chroma-key / flood-fill `--remove-bg` alpha transparency.
+- Fallback: Procedural Pillow shapes (rounded rects, gradients, simple icons).
+- Output: `assets/art/*.png` (transparent background where applicable).
+
+### tools/fetch_open_assets.py
+- Fetches CC0 SVG icons from Lucide (`https://lucide.dev/icons/`) and Tabler (`https://tabler-icons.io/`).
+- Verifies `NotoNastaliqUrdu-Regular.ttf` exists in `assets/fonts/` (download from Google Fonts if missing).
+- Output: `assets/icons/*.svg`, `assets/fonts/NotoNastaliqUrdu-Regular.ttf`.
+
+### tools/generate_audio.py
+- Synthesizes 44.1 kHz stereo .wav sound effects via Python `wave` + `math` (no external deps):
+  * `ui_click.wav` — short click transient
+  * `angel_greet.wav` — soft sine-wave chord
+  * `hint_chime.wav` — ascending chime
+  * `correct_harp.wav` — harp-like arpeggio
+  * `gentle_nudge.wav` — subtle tap
+  * `cycle_lock_fanfare.wav` — celebratory fanfare
+- Output: `assets/audio/*.wav` (verified non-silent, duration > 0.1s, no clipping).
+
+### tools/build_urdu_corpus.py
+- Builds 10,000+ Urdu Nastaliq + English SQLite FTS5 dictionary entries.
+- Strict UTF-8 without BOM. ZERO Roman Urdu (no transliteration).
+- Source: curated bilingual word lists + frequency data.
+- Output: `data/urdu_dict.db` (SQLite with FTS5 table `entries(urdu, english, pos, freq)`).
+
+============================================================================
+CHAPTER 7 — MEDIA ANALYSIS PIPELINE (IMAGES, VIDEOS & AUDIO)
+============================================================================
+### Images (.png, .jpg, .svg)
+1. Verify file exists & size > 0 bytes: `Test-Path` / `ls -la`.
+2. Pass EXACT REAL PATH to `task` with `subagent_type: "vision"` + concrete assertions (layout, alignment, RTL, alpha transparency, color accuracy).
+
+### Videos & Animations (.mp4, .webm, or Godot live motion)
+1. If inspecting multi-frame Godot animation or video:
+   - Capture sequential PNG frames (0.3s apart) via MCP `capture_screenshot` OR
+   - Extract key frames via ffmpeg: `ffmpeg -i video.mp4 -vf fps=2 frame_%03d.png`
+2. Pass those REAL PNG frame paths to `subagent_type: "vision"` to verify smooth motion, zero clipping, correct easing.
+
+### Audio (.wav, .mp3, .ogg)
+1. Python spectral/RMS/duration check:
+   ```python
+   import wave, audioop
+   with wave.open("file.wav", "rb") as w:
+       frames = w.readframes(w.getnframes())
+       rms = audioop.rms(frames, w.getsampwidth())
+       dur = w.getnframes() / w.getframerate()
+   assert rms > 100 and dur > 0.1  # non-silent, adequate duration
+   ```
+2. Pass the `.wav`/`.mp3` file to `subagent_type: "vision"` (Nemotron 3 Nano Omni supports native audio input) to verify tone/speech clarity, no artifacts.
+
+============================================================================
+CHAPTER 8 — FULL GITHUB AUTOMATION (CLI, CREDENTIAL MANAGER & REST API)
+============================================================================
+- NEVER ask the user to create repositories or push manually.
+- Creating missing repos automatically:
+  1. Try `gh repo create tonystarkme365/<repo> --public --source=. --remote=origin --push`
+  2. If `gh` not installed/unauthenticated: extract saved GitHub token:
+     `printf "protocol=https\nhost=github.com\n\n" | git credential fill`
+     Parse `password` field → use as Bearer token for `curl -X POST https://api.github.com/user/repos -H "Authorization: token <TOKEN>" -d '{"name":"<repo>","private":false}'`
+  3. Then `git push -u origin main` (or `HEAD:main`).
+- Syncing commits safely:
+  - `git status` → exclude temporary logs/screenshots (ensure `.gitignore` covers `screenshots/`, `*.log`, `.import/`, `.godot/`)
+  - Conventional commit messages: `feat:`, `fix:`, `docs:`, `chore:`, `test:`
+  - `git push origin HEAD:main`
+
+============================================================================
+CHAPTER 9 — PROJECT-SPECIFIC CONSTANTS & FILE MAP (angelix-v-1)
+============================================================================
+## Key Files
+- `scripts/core/home_menu.gd` — Main menu UI (programmatic, constants-driven)
+- `scripts/core/game_session.gd` — Autoload singleton (topic selection, resume, content lookup)
+- `scripts/core/voice_manager.gd` — TTS/voice management
+- `scripts/constants.gd` — Shared enums & data (Page, CLASSES, SUBJECTS_BY_CLASS, UNITS, LESSON_TOPICS)
+- `scenes/islands/island_rational_numbers.tscn` — 3D island lesson scene
+- `scenes/rational_numbers_3d.tscn` — Rational Numbers 3D world entry point
+- `scenes/lesson_presentation.tscn` — Presentation-style lesson fallback
+- `tools/validate_lesson_mvp.py` — Lesson validation script
+- `tools/gui_control.py` — GUI automation helper
+- `tools/godot_mcp_client.py` — MCP client wrapper
+- `tools/create_glossary_db.py` — Glossary database builder
+- `project.godot` — Godot project config (main_scene, autoloads, rendering)
+
+## Critical Constants (from scripts/constants.gd)
+```gdscript
+enum Page { HOME, CLASSES, SUBJECTS, MEDIUM, UNITS, TOPICS, COMING_SOON }
+const CLASSES = [{"id": "grade9", "title": "9th Class", "subtitle": "Build your foundations"}]
+const SUBJECTS_BY_CLASS = {"grade9": [{"id": "math", "title": "Mathematics", "subtitle": "13 units 2 lessons ready"}]}
+const SUBJECT_MEDIA_BY_CLASS = {"grade9": {"math": ["English", "Urdu"]}}
+const UNITS = [{"id": "math.u01", "title": "Unit 1", "subtitle": "Real Numbers"}]
+const LESSON_TOPICS = [
+  {"id": "math.u01.rational-numbers", "title": "Rational Numbers", "subtitle": "10-minute 3D adventure"},
+  {"id": "math.u01.real-numbers.rational-irrational-combination", "title": "Rational & Irrational Combo", "subtitle": "Presentation lesson"}
+]
+const RATIONAL_NUMBERS_TOPIC = "math.u01.rational-numbers"
+const RATIONAL_NUMBERS_SCENE = "res://scenes/rational_numbers_3d.tscn"
+const PRESENTATION_SCENE = "res://scenes/lesson_presentation.tscn"
+```
+
+## Full Click-Through Journey (MCP Verification)
+PLAY → 9th Class → Mathematics → English → Unit 1 → Rational Numbers → Hint Do → Glossary → Micro-Cycle 1 → Micro-Cycle 2 → NumberLineBridge → 3-MCQ Diagnostic Quiz → Understanding Score → Home → RESUME
+
+============================================================================
+CHAPTER 10 — VERIFICATION CHECKLIST (RUN AFTER EVERY .kilorules UPDATE)
+============================================================================
+Run these 5 tests and paste raw proof in final report:
+
+1. **todowrite & .kilorules syntax**: `todowrite` works, `.kilorules` parses cleanly.
+2. **Godot 4.7.2 (.NET) verification**:
+   - `dotnet build` → exit 0, 0 errors
+   - `Godot_v4.7.2-stable_mono_win64_console.exe --headless --import --path .` → exit 0
+   - `Godot_v4.7.2-stable_mono_win64_console.exe --headless --check-only --path .` → exit 0, 0 parse errors
+   - Launch Editor via Method 2 → MCP port 6550 reachable → capture real screenshot
+3. **Pinokio verification**:
+   - Locate `C:\Pinokio\Pinokio.exe` and `%LOCALAPPDATA%\Programs\Pinokio`
+   - Launch, complete first-run init, verify GUI/HTTP access (127.0.0.1:42000 or window handle)
+4. **Media Analysis pipeline verification**:
+   - Generate/locate 1 test PNG + 1 test WAV
+   - Verify via `subagent_type: "vision"` → PASS
+   - Confirm ffmpeg available for frame extraction
+5. **Git & GitHub verification**:
+   - `git remote -v` → shows `origin` = `https://github.com/tonystarkme365/angelix-v-1.git`
+   - `gh auth status` OR `git credential fill` → token available
+   - `git push origin HEAD:main` → success

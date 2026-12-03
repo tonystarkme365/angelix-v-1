@@ -90,7 +90,7 @@ var _stage_index := 0
 var _answered := false
 var _tutor_request_pending := false
 var _local_tutor_context := ""
-var _voice := VoiceManager.new()
+var _voice: VoiceManager = VoiceManager.new()
 var _equations: Array[Label3D] = []
 var _angel_speech: Label
 var _stage_label: Label
@@ -171,10 +171,24 @@ func _build_world() -> void:
 	_add_equations()
 	_add_camera()
 
-	_angel = ANGEL_SCENE.instantiate() as CharacterBody3D
+	# Angel scene is 2D, wrap in Sprite3D for 3D world
+	var angel_2d = ANGEL_SCENE.instantiate()
+	_angel = Node3D.new()
 	_angel.name = "AutonomousAngel"
-	_angel.position = Vector3(-5.0, -2.8, 1.0)
-	_angel.call("set_autonomous_mode", true)
+	_angel.position = Vector3(-5.0, 1.0, 1.0)
+	
+	# Add 2D angel as Sprite3D with billboard
+	var sprite3d = Sprite3D.new()
+	sprite3d.texture = angel_2d.get_node_or_null("BodySprite").texture
+	sprite3d.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite3d.scale = Vector3(2.5, 2.5, 1.0)
+	sprite3d.position = Vector3(0, 1.5, 0)
+	_angel.add_child(sprite3d)
+	
+	# Keep reference to 2D angel for method calls
+	_angel.add_child(angel_2d)
+	angel_2d.position = Vector3(0, 0, 0)
+	_angel.call_deferred("set_autonomous_mode", true)
 	add_child(_angel)
 
 

@@ -257,7 +257,7 @@ func _load_topic() -> void:
 	topic_title = String(data.get("title", "Lesson"))
 	
 	## NEW: Support micro_cycles (2×5-min micro-cycles) with backward compatibility
-	var micro_cycles := data.get("micro_cycles", [])
+	var micro_cycles: Array = data.get("micro_cycles", [])
 	if micro_cycles and micro_cycles is Array and micro_cycles.size() > 0:
 		## Flatten micro_cycles into slides array while preserving micro-cycle boundaries
 		slides = []
@@ -521,7 +521,7 @@ func _clear_slide_visuals() -> void:
 
 ## NEW: Handle micro-cycle completion transition
 func _on_micro_cycle_complete(mc_index: int) -> void:
-	var mc_title := slides[slide_index].get("micro_cycle_title", "Micro-cycle %d" % (mc_index + 1))
+	var mc_title: String = slides[slide_index].get("micro_cycle_title", "Micro-cycle %d" % (mc_index + 1))
 	var next_mc_index := mc_index + 1
 	var next_mc_title := "Next micro-cycle"
 	if next_mc_index < slides.size():
@@ -884,7 +884,8 @@ func _angel_say(text: String, mood: String, visual_hint: String = "", waiting_fo
 	_awaiting_student_response = waiting_for_student
 
 	## NEW: Use foggy speech bubble for Angel dialogue
-	_speech_bubble.show_bubble(processed_text, mood, SpeechBubble.BubbleStyle.SPEAKING)
+	var processed = _process_glossary_text(text)
+	_speech_bubble.show_bubble(processed, mood, SpeechBubble.BubbleStyle.SPEAKING)
 	
 	## Keep original narration label for compatibility
 	_narration.text = text

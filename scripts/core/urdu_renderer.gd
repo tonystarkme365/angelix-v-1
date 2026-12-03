@@ -17,6 +17,35 @@ const RLM = "\u200F"
 ## English LTR mark
 const LRM = "\u200E"
 
+## Common Urdu words for detection (static for reuse)
+static var _urdu_word_set: Dictionary = {
+	"chalo": true, "dekho": true, "samajh": true, "aya": true, "beta": true, "shabash": true, "koi": true, "baat": true, "nahi": true,
+	"main": true, "aapke": true, "saath": true, "hoon": true, "kaam": true, "karein": true, "theek": true, "hai": true,
+	"shukriya": true, "kaise": true, "ho": true, "kya": true, "haal": true, "tum": true, "kaun": true, "aur": true,
+	"hua": true, "hui": true, "hain": true,
+	"yeh": true, "woh": true, "ye": true, "wo": true, "tha": true, "thi": true, "the": true,
+	"ya": true, "lekin": true, "par": true, "ki": true, "ka": true, "ke": true, "kuch": true,
+	"sab": true, "sabse": true, "zyada": true, "kam": true, "bahut": true, "thoda": true, "thodi": true,
+	"acha": true, "accha": true, "bura": true, "buri": true, "achha": true,
+	"bilkul": true, "zaroor": true, "zaroori": true, "zarur": true, "zaruri": true,
+	"bas": true, "bus": true, "abhi": true, "ab": true, "phir": true, "fir": true, "bad": true, "baad": true,
+	"pehle": true, "pehla": true, "pehli": true, "aakhri": true,
+	"naya": true, "naye": true, "nayi": true, "purana": true, "purane": true, "purani": true,
+	"bada": true, "bade": true, "badi": true, "chota": true, "chote": true, "choti": true,
+	"lamba": true, "lambe": true, "lambi": true,
+	"mool": true, "moolya": true, "mooly": true, "kimat": true, "dam": true, "mehengai": true,
+	"sasta": true, "saste": true, "sasti": true, "mehnga": true, "mehenge": true, "mehngi": true,
+	"sahi": true, "galat": true, "ghalat": true, "sach": true, "jhooth": true,
+	"haan": true, "han": true, "ji": true, "nahin": true, "na": true,
+	"kyun": true, "kyon": true, "kaisa": true, "kaisi": true,
+	"kahan": true, "kidhar": true, "kab": true, "kabhi": true,
+	"kon": true, "kis": true, "kiska": true, "kiske": true, "kisko": true,
+	"iska": true, "uska": true,
+	"mera": true, "mere": true, "meri": true, "tera": true, "tere": true, "teri": true,
+	"hamara": true, "hamare": true, "hamari": true, "tumhara": true, "tumhare": true, "tumhari": true,
+	"inka": true, "inki": true, "inke": true
+}
+
 ## Initialize static fonts
 func _init():
 	if _urdu_font == null:
@@ -48,39 +77,9 @@ static func parse_mixed_text(text: String) -> Array:
 	var words = text.split(" ")
 	var current_urdu = ""
 	var current_english = ""
-	
-	## Common Urdu words (Roman Urdu) that should be rendered in Nastaliq
-	var urdu_words = {
-		"chalo": true, "dekho": true, "samajh": true, "aya": true, "beta": true, "shabash": true, "koi": true, "baat": true, "nahi": true,
-		"main": true, "aapke": true, "saath": true, "hoon": true, "kaam": true, "karein": true, "theek": true, "hai": true,
-		"shukriya": true, "kaise": true, "ho": true, "kya": true, "haal": true, "tum": true, "kaun": true, "aur": true,
-		"hua": true, "hui": true, "hain": true, "hoon": true,
-		"yeh": true, "woh": true, "ye": true, "wo": true, "hai": true, "hain": true, "tha": true, "thi": true, "the": true,
-		"ya": true, "lekin": true, "par": true, "ki": true, "ka": true, "ke": true, "kuch": true,
-		"sab": true, "sabse": true, "zyada": true, "kam": true, "bahut": true, "thoda": true, "thodi": true,
-		"acha": true, "accha": true, "bura": true, "buri": true, "achha": true,
-		"bilkul": true, "zaroor": true, "zaroori": true, "zarur": true, "zaruri": true,
-		"bas": true, "bus": true, "abhi": true, "ab": true, "phir": true, "fir": true, "bad": true, "baad": true,
-		"pehle": true, "pehla": true, "pehli": true, "aakhri": true,
-		"naya": true, "naye": true, "nayi": true, "purana": true, "purane": true, "purani": true,
-		"bada": true, "bade": true, "badi": true, "chota": true, "chote": true, "choti": true,
-		"lamba": true, "lambe": true, "lambi": true,
-		"mool": true, "moolya": true, "mooly": true, "kimat": true, "dam": true, "mehengai": true,
-		"sasta": true, "saste": true, "sasti": true, "mehnga": true, "mehenge": true, "mehngi": true,
-		"theek": true, "sahi": true, "galat": true, "ghalat": true, "sach": true, "jhooth": true,
-		"haan": true, "han": true, "ji": true, "nahi": true, "nahin": true, "na": true,
-		"kya": true, "kyun": true, "kyon": true, "kaise": true, "kaisa": true, "kaisi": true,
-		"kahan": true, "kidhar": true, "kab": true, "kabhi": true,
-		"kon": true, "kaun": true, "kis": true, "kiska": true, "kiske": true, "kisko": true,
-		"iska": true, "uska": true, "unka": true, "unki": true, "unke": true,
-		"mera": true, "mere": true, "meri": true, "tera": true, "tere": true, "teri": true,
-		"hamara": true, "hamare": true, "hamari": true, "tumhara": true, "tumhare": true, "tumhari": true,
-		"unka": true, "unki": true, "unke": true, "inka": true, "inki": true, "inke": true
-	}
-	var words = text.split(" ")
 	for word in words:
-		var clean_word = word.to_lower().strip_edges(".,!?;:()[]{}\"'")
-		var is_urdu = urdu_words.has(clean_word)
+		var clean_word = word.to_lower().strip_edges()
+		var is_urdu = _urdu_word_set.has(clean_word)
 		
 		if is_urdu:
 			if current_english != "":
@@ -148,36 +147,9 @@ static func get_nastaliq(term: String, glossary: Dictionary) -> String:
 
 ## Check if text contains Urdu words that should be rendered in Nastaliq
 static func has_urdu_words(text: String) -> bool:
-	var urdu_words = {
-		"chalo": true, "dekho": true, "samajh": true, "aya": true, "beta": true, "shabash": true, "koi": true, "baat": true, "nahi": true,
-		"main": true, "aapke": true, "saath": true, "hoon": true, "kaam": true, "karein": true, "theek": true, "hai": true,
-		"shukriya": true, "kaise": true, "ho": true, "kya": true, "haal": true, "tum": true, "kaun": true, "aur": true,
-		"hua": true, "hui": true, "hain": true, "hoon": true,
-		"yeh": true, "woh": true, "ye": true, "wo": true, "hai": true, "hain": true, "tha": true, "thi": true, "the": true,
-		"ya": true, "lekin": true, "par": true, "ki": true, "ka": true, "ke": true, "kuch": true,
-		"sab": true, "sabse": true, "zyada": true, "kam": true, "bahut": true, "thoda": true, "thodi": true,
-		"acha": true, "accha": true, "bura": true, "buri": true, "achha": true,
-		"bilkul": true, "zaroor": true, "zaroori": true, "zarur": true, "zaruri": true,
-		"bas": true, "bus": true, "abhi": true, "ab": true, "phir": true, "fir": true, "bad": true, "baad": true,
-		"pehle": true, "pehla": true, "pehli": true, "aakhri": true,
-		"naya": true, "naye": true, "nayi": true, "purana": true, "purane": true, "purani": true,
-		"bada": true, "bade": true, "badi": true, "chota": true, "chote": true, "choti": true,
-		"lamba": true, "lambe": true, "lambi": true,
-		"mool": true, "moolya": true, "mooly": true, "kimat": true, "dam": true, "mehengai": true,
-		"sasta": true, "saste": true, "sasti": true, "mehnga": true, "mehenge": true, "mehngi": true,
-		"theek": true, "sahi": true, "galat": true, "ghalat": true, "sach": true, "jhooth": true,
-		"haan": true, "han": true, "ji": true, "nahi": true, "nahin": true, "na": true,
-		"kya": true, "kyun": true, "kyon": true, "kaise": true, "kaisa": true, "kaisi": true,
-		"kahan": true, "kidhar": true, "kab": true, "kabhi": true,
-		"kon": true, "kaun": true, "kis": true, "kiska": true, "kiske": true, "kisko": true,
-		"iska": true, "uska": true, "unka": true, "unki": true, "unke": true,
-		"mera": true, "mere": true, "meri": true, "tera": true, "tere": true, "teri": true,
-		"hamara": true, "hamare": true, "hamari": true, "tumhara": true, "tumhare": true, "tumhari": true,
-		"unka": true, "unki": true, "unke": true, "inka": true, "inki": true, "inke": true
-	}
 	var words = text.to_lower().split(" ")
 	for word in words:
-		var clean = word.strip_edges(".,!?;:()[]{}\"'")
-		if clean in urdu_words:
+		var clean = word.strip_edges()
+		if clean in _urdu_word_set:
 			return true
 	return false

@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/angel/speech_bubble.gd" id="1_bubble"]
+[ext_resource type="Shader" path="res://shaders/speech_bubble_foggy.gdshader" id="2_shader"]
 
 [node name="SpeechBubble" type="Control"]
 layout_mode = 0
@@ -14,7 +15,7 @@ offset_bottom = -20.0
 script = ExtResource("1_bubble")
 
 [node name="BubbleBackground" type="Sprite2D" parent="."]
-texture = Load("res://shaders/speech_bubble_foggy.gdshader")
+texture = ExtResource("2_shader")
 modulate = Color(1, 1, 1, 0.95)
 scale = Vector2(1.2, 1.2)
 

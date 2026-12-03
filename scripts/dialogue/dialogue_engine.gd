@@ -43,7 +43,8 @@ enum Mood {
 	CURIOUS,
 	SAD,
 	NEUTRAL,
-	PATIENT
+	PATIENT,
+	FRIENDLY
 }
 
 ## Personality types
@@ -54,42 +55,6 @@ enum Personality {
 	WISE,
 	PLAYFUL
 }
-
-## Template with full bilingual support
-class DialogueTemplate:
-	var intent: Intent
-	var mood: Mood
-	var weight: float = 1.0
-	var variables: Array[String] = []
-	
-	# Urdu (Nastaliq) - primary for Pakistani students
-	var urdu: String = ""
-	
-	# English - inline or alternative
-	var english: String = ""
-	
-	# Optional: formal/informal variants
-	var formal_urdu: String = ""
-	var formal_english: String = ""
-	
-	# Context where this template applies
-	var contexts: Array[String] = []  # e.g., ["checkpoint", "practice", "quiz"]
-	var excluded_contexts: Array[String] = []  # e.g., ["frustration_high"]
-
-	var weight: float = 1.0
-	var cooldown: float = 0.0
-	var last_used: float = 0.0
-	var min_trust: float = 0.0
-
-	# Urdu (Nastaliq) primary response
-	var urdu_text: String = ""
-	
-	# English inline/alternative
-	var english_text: String = ""
-	
-	# Variables used in template
-	var variables: Array[String] = []
-
 
 var templates: Dictionary = {}
 var last_used: Dictionary = {}
@@ -102,8 +67,6 @@ var current_context: String = ""
 var current_mood: Mood = Mood.NEUTRAL
 var last_intent: Intent = Intent.GREETING
 var frustration_level: float = 0.0
-var trust_level: float = 0.0
-var student_name: String = ""
 
 func _init():
 	_load_templates()
@@ -426,19 +389,6 @@ func _create_template(key: String, intent: Intent, mood: Mood, urdu: String, eng
 		"min_trust": 0.0
 	}
 
-func _init():
-	_load_templates()
-	load_glossary()
-
-func load_glossary():
-	var f = FileAccess.open("user://glossary.json", FileAccess.READ)
-	if f:
-		var text = f.get_as_text()
-		f.close()
-		var parsed = JSON.parse_string(text)
-		if parsed and parsed is Dictionary:
-			glossary_db = parsed.get("terms", {})
-
 func generate(context: Dictionary) -> String:
 	var intent = context.get("intent", Intent.GREETING)
 	var template_data = templates.get(intent, templates[Intent.GREETING])
@@ -537,27 +487,6 @@ func _apply_personality(text: String, mood: Mood) -> String:
 func set_glossary_db(db: Dictionary):
 	glossary_db = db
 
-func set_student_name(name: String):
-	student_name = name
-
-func set_personality(p: Personality):
-	personality = p
-
-func set_trust_level(level: float):
-	trust_level = clamp(level, 0.0, 1.0)
-
-func set_context(ctx: String):
-	current_context = ctx
-
-func set_mood(m: Mood):
-	current_mood = m
-
-func set_frustration(level: float):
-	frustration_level = clamp(level, 0.0, 1.0)
-
-func set_trust(level: float):
-	trust_level = clamp(level, 0.0, 1.0)
-
 func add_custom_template(intent: Intent, urdu: String, english: String = "", weight: float = 1.0, vars: Array = [], mood: Mood = Mood.NEUTRAL, contexts: Array = []):
 	if not templates.has(intent):
 		templates[intent] = []
@@ -578,6 +507,3 @@ func get_conversation_history() -> Array:
 
 func clear_history():
 	conversation_history.clear()
-
-func set_student_name(name: String):
-	student_name = name

@@ -1,4 +1,5 @@
 extends Node3D
+class_name FollowCamera
 ## Smooth follow rig: keeps this node lerping toward the target (Angel),
 ## so the SpringArm3D + Camera3D child orbit and collide correctly.
 
